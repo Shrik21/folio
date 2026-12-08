@@ -26,6 +26,7 @@ export function mapPortfolioForRenderer(portfolio: {
     location: personal?.location?.trim() || "",
     email: personal?.email?.trim() || "",
     phone: personal?.phone?.trim() || "",
+    whatsapp: personal?.whatsapp?.trim() || "",
     avatar: personal?.avatar || "",
     projects: (content?.projects || []).filter((item) => item.name?.trim()),
     experience: (content?.experience || []).filter((item) => item.role?.trim() || item.company?.trim()),

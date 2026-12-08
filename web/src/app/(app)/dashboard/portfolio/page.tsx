@@ -5,9 +5,11 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { EyeOff, ExternalLink, Globe, Link2, Loader2, PartyPopper, Rocket } from "lucide-react";
 import { Card, CopyButton, ErrorState, LoadingState, NoPortfolio, PageHeader, StatusPill, buttonPrimary, buttonSecondary } from "@/components/dashboard-ui";
+import { StudioUpgrade } from "@/components/studio-upgrade";
 import { api } from "@/lib/api";
 import { ApiError } from "@/lib/api-error";
 import { usePortfolio } from "@/lib/portfolio-context";
+import { canPublishTemplate } from "@/lib/studio-entitlement";
 import { useTemplate } from "@/lib/use-templates";
 
 function Publishing() {
@@ -22,6 +24,7 @@ function Publishing() {
   if (!portfolio) return <NoPortfolio />;
 
   const live = portfolio.status === "published";
+  const publishDecision = canPublishTemplate(template);
   const url = `${window.location.origin}/p/${portfolio.slug}`;
   const justPublished = params.get("published") === portfolio.slug && live;
 
@@ -78,7 +81,7 @@ function Publishing() {
               {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <EyeOff className="h-4 w-4" aria-hidden />} Unpublish
             </button>
           ) : (
-            <button type="button" disabled={busy} onClick={() => void act("publish")} className={buttonPrimary}>
+            <button type="button" disabled={busy || !publishDecision.allowed} onClick={() => void act("publish")} className={buttonPrimary}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Rocket className="h-4 w-4" aria-hidden />} Publish now
             </button>
           )}
@@ -100,6 +103,12 @@ function Publishing() {
             </div>
           </div>
         </div>
+
+        {!publishDecision.allowed && !live ? (
+          <div className="mt-4">
+            <StudioUpgrade templateName={template.name} />
+          </div>
+        ) : null}
 
         {message ? (
           <p className={`mt-4 rounded-xl p-3.5 text-sm ${message.tone === "ok" ? "bg-success-bg text-success-text" : "bg-error-bg text-error-text"}`} role={message.tone === "ok" ? "status" : "alert"}>

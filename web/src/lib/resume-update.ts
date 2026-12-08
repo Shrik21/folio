@@ -26,6 +26,7 @@ export function mergeResumeUpdate(current: PortfolioContent, extracted: Portfoli
       for (const field of ["name", "headline", "email", "phone", "location", "summary"] as const) {
         if (extracted.personalInfo[field].trim()) next.personalInfo[field] = extracted.personalInfo[field].trim();
       }
+      if (extracted.personalInfo.whatsapp?.trim()) next.personalInfo.whatsapp = extracted.personalInfo.whatsapp.trim();
     } else if (key === "socialLinks") {
       for (const field of ["github", "linkedin", "twitter", "website"] as const) {
         if (extracted.socialLinks[field].trim()) next.socialLinks[field] = extracted.socialLinks[field].trim();

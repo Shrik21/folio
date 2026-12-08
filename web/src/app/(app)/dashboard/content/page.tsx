@@ -221,6 +221,7 @@ function normalize(content: PortfolioContent): PortfolioContent {
       headline: trim(content.personalInfo.headline),
       email: trim(content.personalInfo.email),
       phone: trim(content.personalInfo.phone),
+      whatsapp: trim(content.personalInfo.whatsapp || ""),
       location: trim(content.personalInfo.location),
       summary: content.personalInfo.summary.trim(),
     },
@@ -358,7 +359,8 @@ export default function ContentPage() {
               <Field label="Full name" required value={info.name} onChange={(value) => setInfo("name", value)} error={errors.name} autoComplete="name" />
               <Field label="Headline" required value={info.headline} onChange={(value) => setInfo("headline", value)} error={errors.headline} hint="One line about what you do." />
               <Field label="Email" type="email" value={info.email} onChange={(value) => setInfo("email", value)} error={errors.email} autoComplete="email" />
-              <Field label="Phone" type="tel" value={info.phone} onChange={(value) => setInfo("phone", value)} autoComplete="tel" hint="Optional. Shown in your contact section." />
+              <Field label="Phone" type="tel" value={info.phone} onChange={(value) => setInfo("phone", value)} autoComplete="tel" hint="Optional. Used for WhatsApp when a separate WhatsApp number is blank." />
+              <Field label="WhatsApp" type="tel" value={info.whatsapp || ""} onChange={(value) => setInfo("whatsapp", value)} autoComplete="tel" hint="Optional. Include the country code, like 91 for India." />
               <Field label="Location" value={info.location} onChange={(value) => setInfo("location", value)} />
               <div className="sm:col-span-2">
                 <Field label="Summary" multiline value={info.summary} onChange={(value) => setInfo("summary", value)} hint="Two or three sentences in your own voice." />

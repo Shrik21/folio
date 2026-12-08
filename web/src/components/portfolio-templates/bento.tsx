@@ -29,7 +29,7 @@ export function BentoTemplate({ view, compact, idPrefix, theme }: TemplateProps)
   const eyebrow = [view.profession, view.location].filter(Boolean).join(" · ");
 
   return (
-    <TemplateRoot theme={theme} compact={compact}>
+    <TemplateRoot theme={theme} compact={compact} view={view}>
       <div className="mx-auto max-w-6xl px-4 py-5 @2xl:px-8 @2xl:py-8">
         <header className="flex flex-wrap items-center justify-between gap-3 pb-4">
           <a href={`#${id("intro")}`} className="t-display text-lg font-semibold tracking-tight">

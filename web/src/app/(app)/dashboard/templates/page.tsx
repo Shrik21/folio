@@ -8,6 +8,7 @@ import { TemplatePicker } from "@/components/template-picker";
 import { api } from "@/lib/api";
 import { ApiError } from "@/lib/api-error";
 import { usePortfolio } from "@/lib/portfolio-context";
+import { canPublishTemplate } from "@/lib/studio-entitlement";
 import { resolveTemplate } from "@/lib/template-catalog";
 import { useTemplates } from "@/lib/use-templates";
 import { cn } from "@/lib/utils";
@@ -31,7 +32,7 @@ export default function TemplatesPage() {
   const changed = selectedId !== portfolio.templateId;
   const live = portfolio.status === "published";
   // A live portfolio can't switch to a Studio template: the server would refuse it.
-  const blocked = changed && live && selected.premium;
+  const blocked = changed && live && !canPublishTemplate(selected).allowed;
 
   const apply = async () => {
     setSaving(true);
@@ -44,7 +45,7 @@ export default function TemplatesPage() {
     } catch (err) {
       const text =
         err instanceof ApiError && err.status === 402
-          ? `${selected.name} is a Studio template, and publishing Studio templates isn't available yet.`
+          ? `${selected.name} is a Studio template. Preview it here, and choose a free template to publish.`
           : err instanceof ApiError
             ? err.message
             : "Could not change template. Check your connection and try again.";
@@ -90,7 +91,7 @@ export default function TemplatesPage() {
                 <p>
                   <span className="text-muted">{current.name} →</span> <strong>{selected.name}</strong>
                 </p>
-                {selected.premium ? (
+                {selected.premium && !canPublishTemplate(selected).allowed ? (
                   <p className="mt-1 flex items-start gap-1.5 text-muted">
                     <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
                     {blocked ? (

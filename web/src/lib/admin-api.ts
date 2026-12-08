@@ -136,7 +136,6 @@ export const adminTemplates = {
     body.append("file", file);
     return adminJson<{ template: AdminTemplate; warnings: string[] }>(`/api/admin/templates/${encodeURIComponent(id)}`, { method: "PUT", body }, "The template could not be saved.");
   },
-  bundleUrl: (id: string) => `/api/admin/templates/${encodeURIComponent(id)}/bundle`,
   save: (definition: TemplateDefinition) =>
     adminJson<{ template: AdminTemplate }>(`/api/admin/templates/${encodeURIComponent(definition.id)}`, { method: "PUT", body: JSON.stringify(definition) }, "The template could not be saved."),
   setHidden: (id: string, hidden: boolean) =>

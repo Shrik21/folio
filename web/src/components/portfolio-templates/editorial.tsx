@@ -24,7 +24,7 @@ export function EditorialTemplate({ view, compact, idPrefix, theme }: TemplatePr
   const kicker = "t-accent t-small-caps text-sm font-semibold";
 
   return (
-    <TemplateRoot theme={theme} compact={compact}>
+    <TemplateRoot theme={theme} compact={compact} view={view}>
       <div className="mx-auto max-w-6xl px-5 @2xl:px-10">
         <header id={id("intro")} className="pt-8 @2xl:pt-12">
           <div className="t-border t-muted flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-y py-2.5 text-xs">

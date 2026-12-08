@@ -32,7 +32,7 @@ export function MinimalTemplate({ view, compact, idPrefix, theme }: TemplateProp
   const contacts = contactLinks(view);
 
   return (
-    <TemplateRoot theme={theme} compact={compact}>
+    <TemplateRoot theme={theme} compact={compact} view={view}>
       <div className="mx-auto max-w-3xl px-6 py-12 @2xl:py-20">
         <header id={id("intro")}>
           <div className="flex flex-wrap items-start justify-between gap-6">

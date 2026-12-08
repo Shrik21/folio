@@ -1,5 +1,6 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { mapPortfolioForRenderer } from "@/lib/portfolio-map";
+import { canPublishTemplate } from "@/lib/studio-entitlement";
 import { catalogEntry, type CatalogTemplate, type TemplateLayout } from "@/lib/template-catalog";
 import { blankContent, type Portfolio } from "@/lib/types";
 import { BundleFrame } from "@/components/bundle-frame";
@@ -58,20 +59,46 @@ export function PortfolioRenderer({
 }) {
   const view = mapPortfolioForRenderer(portfolio);
   const entry = template && template.id === portfolio.templateId ? template : catalogEntry(portfolio.templateId);
-  if (entry.bundle) {
+  const page = entry.bundle ? (
     // An uploaded HTML template: shown in a sandboxed frame.
-    return (
-      <BundleFrame
-        templateId={entry.id}
-        version={entry.bundle.version}
-        content={portfolio.content ?? blankContent()}
-        profession={portfolio.profession}
-        html={bundleHtml}
-        height={frameHeight ?? (compact ? 900 : "100dvh")}
-        title={portfolio.content?.personalInfo?.name ? `${portfolio.content.personalInfo.name}'s portfolio` : "Portfolio"}
-      />
-    );
-  }
+    <BundleFrame
+      templateId={entry.id}
+      version={entry.bundle.version}
+      content={portfolio.content ?? blankContent()}
+      profession={portfolio.profession}
+      html={bundleHtml}
+      height={frameHeight ?? (compact ? 900 : "100dvh")}
+      title={portfolio.content?.personalInfo?.name ? `${portfolio.content.personalInfo.name}'s portfolio` : "Portfolio"}
+    />
+  ) : (
+    <BuiltInLayout entry={entry} view={view} compact={compact} idPrefix={idPrefix} />
+  );
+  if (!entry.premium || canPublishTemplate(entry).allowed) return page;
+  return <StudioMark>{page}</StudioMark>;
+}
+
+function BuiltInLayout({
+  entry,
+  view,
+  compact,
+  idPrefix,
+}: {
+  entry: CatalogTemplate;
+  view: ReturnType<typeof mapPortfolioForRenderer>;
+  compact: boolean;
+  idPrefix: string;
+}) {
   const Layout = layouts[entry.layoutKind];
   return <Layout view={view} compact={compact} idPrefix={idPrefix} theme={entry.theme} />;
+}
+
+function StudioMark({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative">
+      {children}
+      <p className="pointer-events-none absolute top-4 right-4 z-20 rounded-full border border-black/10 bg-white/90 px-3 py-1 text-xs font-semibold tracking-wide text-neutral-800 shadow-sm">
+        Studio preview
+      </p>
+    </div>
+  );
 }

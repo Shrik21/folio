@@ -23,7 +23,7 @@ export function ExecutiveTemplate({ view, compact, idPrefix, theme }: TemplatePr
   const sectionTitle = "t-display text-2xl font-semibold tracking-tight @2xl:text-3xl";
 
   return (
-    <TemplateRoot theme={theme} compact={compact}>
+    <TemplateRoot theme={theme} compact={compact} view={view}>
       <div className="t-ink">
         <div className="mx-auto max-w-6xl px-5 @2xl:px-10">
           <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[color-mix(in_oklab,var(--t-on-ink)_15%,transparent)] py-5">

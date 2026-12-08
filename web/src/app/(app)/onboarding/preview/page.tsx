@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, Loader2, Lock, Monitor, Rocket, Smartphone } from "lucide-react";
+import { AlertCircle, ArrowLeft, Loader2, Monitor, Rocket, Smartphone } from "lucide-react";
 import { OnboardingShell } from "@/components/onboarding-shell";
 import { PortfolioRenderer } from "@/components/portfolio-renderer";
+import { StudioUpgrade } from "@/components/studio-upgrade";
 import { api } from "@/lib/api";
 import { ApiError } from "@/lib/api-error";
 import { clearDraft, readDraft } from "@/lib/onboarding-draft";
+import { canPublishTemplate } from "@/lib/studio-entitlement";
 import { resolveTemplate } from "@/lib/template-catalog";
 import { blankContent } from "@/lib/types";
 import { useTemplates } from "@/lib/use-templates";
@@ -32,7 +34,8 @@ export default function PreviewPage() {
   // The server's flags decide what can be published; fall back to the local catalog.
   const template = resolveTemplate(portfolio.templateId, templates);
   const missingName = !content.personalInfo.name.trim();
-  const blocked = missingName || template.premium;
+  const publishDecision = canPublishTemplate(template);
+  const blocked = missingName || !publishDecision.allowed;
 
   const publish = async () => {
     setError("");
@@ -126,18 +129,7 @@ export default function PreviewPage() {
             </span>
           </p>
         ) : null}
-        {template.premium ? (
-          <p className="flex items-start gap-2 rounded-xl border border-border bg-surface p-3.5 text-sm leading-6" role="status">
-            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden />
-            <span>
-              <strong>{template.name}</strong> is a Studio template. You can preview it, but publishing Studio templates isn&apos;t available yet.{" "}
-              <Link href="/onboarding/templates" className="font-semibold text-accent underline underline-offset-2">
-                Choose a free template
-              </Link>{" "}
-              to publish today.
-            </span>
-          </p>
-        ) : null}
+        {!publishDecision.allowed ? <StudioUpgrade templateName={template.name} /> : null}
         {error ? (
           <p className="flex items-start gap-2 rounded-xl bg-error-bg p-3.5 text-sm text-error-text" role="alert">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {error}

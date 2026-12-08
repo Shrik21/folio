@@ -166,11 +166,56 @@ test("bundle problems are explained in plain language", () => {
   fail({ ...goodFiles(), "folio-template.json": manifest({ id: "Bad Id" }) }, /problems/, /id:/);
   fail({ ...goodFiles(), "folio-template.json": manifest({ css: "x" }) }, /problems/, /Unrecognized/);
   fail({ ...goodFiles(), "folio-template.json": manifest({ category: "astronauts" }) }, /problems/, /Software Engineering/);
-  fail({ ...goodFiles(), "server.php": "<?php" }, /aren't allowed: server\.php/);
-  fail({ ...goodFiles(), "run.exe": "x" }, /aren't allowed: run\.exe/);
+  fail({ ...goodFiles(), "server.php": "<?php" }, /isn't allowed: server\.php/);
+  fail({ ...goodFiles(), "run.exe": "x" }, /isn't allowed: run\.exe/);
   fail({ "folio-template.json": manifest() }, /no index\.html/);
-  fail({ ...goodFiles(), "folio-template.json": manifest({ entry: "main.js" }), "main.js": "x" }, /problems/, /\.html/);
+  fail({ ...goodFiles(), "folio-template.json": manifest({ entry: "main.txt" }), "main.txt": "x" }, /problems/, /\.html/);
+  fail({ ...goodFiles(), "app.js": "alert(1)" }, /script or executable/);
+  fail({ ...goodFiles(), "run.sh": "echo hi" }, /script or executable/);
+  fail({ ...goodFiles(), "photo.png": "MZ\u0000\u0000" }, /script or executable/);
+  fail({ ...goodFiles(), "icon.svg": "<svg><script>alert(1)</script></svg>" }, /script or executable/);
   fail({ ...goodFiles(), "../evil.html": "x" }, /unsafe path/);
+  fail({ ...goodFiles(), "index.html": "<h1>{{name}}</h1><script>alert(1)</script>" }, /<script> tag/);
+  fail({ ...goodFiles(), "index.html": '<h1>{{name}}</h1><img src="x" onerror="alert(1)">' }, /event handler/);
+  fail({ ...goodFiles(), "index.html": '<h1>{{name}}</h1><a href="javascript:alert(1)">x</a>' }, /javascript: URL/);
+  fail({ ...goodFiles(), "index.html": '<h1>{{name}}</h1><a href="&#106;avascript:alert(1)">x</a>' }, /javascript: URL/);
+  fail({ ...goodFiles(), "index.html": "<h1>{{name}}</h1><iframe src=\"https://evil.example\"></iframe>" }, /iframe/);
+  fail({ ...goodFiles(), "index.html": "<h1>{{name}}</h1><object data=\"x\"></object>" }, /object/);
+  fail({ ...goodFiles(), "index.html": "<h1>{{name}}</h1><embed src=\"x\">" }, /embed/);
+  fail({ ...goodFiles(), "index.html": '<h1>{{name}}</h1><meta http-equiv="refresh" content="0;url=https://evil.example">' }, /meta refresh/);
+  fail({ ...goodFiles(), "icon.svg": '<svg onload="alert(1)"></svg>' }, /event handler/);
+  fail({ ...goodFiles(), "icon.svg": '<svg><a href="javascript:alert(1)">x</a></svg>' }, /javascript: URL/);
+  fail({ ...goodFiles(), "icon.svg": "<svg><foreignObject></foreignObject></svg>" }, /foreignObject/);
+  fail({ ...goodFiles(), "icon.svg": "<svg/onload=alert(1)>" }, /event handler \(onload\)/);
+  fail({ ...goodFiles(), "index.html": "<h1>{{name}}</h1><img/src=x/onerror=alert(1)>" }, /event handler/);
+  fail({ ...goodFiles(), "index.html": "<h1>{{name}}</h1><a/href=javascript:alert(1)>x</a>" }, /javascript: URL/);
+  fail({ ...goodFiles(), "index.html": '<h1>{{name}}</h1><a href="javascript&colon;alert(1)">x</a>' }, /javascript: URL/);
+  fail({ ...goodFiles(), "index.html": '<h1>{{name}}</h1><a href="java&#9;script:alert(1)">x</a>' }, /javascript: URL/);
+  fail({ ...goodFiles(), "index.html": '<h1>{{name}}</h1><a href="java&#10;script:alert(1)">x</a>' }, /javascript: URL/);
+  fail({ ...goodFiles(), "index.html": "<h1>{{name}}</h1><a href=\"java\nscript:alert(1)\">x</a>" }, /javascript: URL/);
+  fail({ ...goodFiles(), "index.html": '<h1>{{name}}</h1><a href="vbscript:msgbox(1)">x</a>' }, /vbscript: URL/);
+  fail({ ...goodFiles(), "index.html": '<h1>{{name}}</h1><a href="data:text/html,<p>x</p>">x</a>' }, /data: URL/);
+  fail({ ...goodFiles(), "index.html": '<h1>{{name}}</h1><a href="data:text/html;base64,PHNjcmlwdD4=">x</a>' }, /data: URL/);
+  fail({ ...goodFiles(), "index.html": '<h1>{{name}}</h1><base href="https://evil.example">' }, /<base> tag/);
+  fail({ ...goodFiles(), "index.html": "<h1>{{name}}</h1><SCRIPT>alert(1)</SCRIPT>" }, /<script> tag/);
+  fail({ ...goodFiles(), "index.html": '<h1>{{name}}</h1><iframe srcdoc="<script>alert(1)</script>"></iframe>' }, /srcdoc/);
+  const image = parseBundleZip(makeZip({ ...goodFiles(), "index.html": '<h1>{{name}}</h1><img src="data:image/png;base64,iVBOR">' }));
+  assert.equal(image.definition.id, "aurora-dev");
+});
+
+test("UTF-16 HTML and SVG with scripts are rejected", () => {
+  const utf16 = (text: string) => Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text, "utf16le")]);
+  const reject = (name: string, text: string, pattern: RegExp) => {
+    try {
+      parseBundleZip(makeZip({ ...goodFiles(), [name]: { data: utf16(text), method: 0 } }));
+      assert.fail("expected a BundleError");
+    } catch (error) {
+      assert.ok(error instanceof BundleError);
+      assert.match(`${error.message} ${error.issues.join(" ")}`, pattern);
+    }
+  };
+  reject("index.html", "<h1>{{name}}</h1><script>alert(1)</script>", /<script> tag/);
+  reject("icon.svg", '<svg onload="alert(1)"></svg>', /event handler/);
 });
 
 /* ---------- placeholders ---------- */
@@ -234,9 +279,9 @@ test("render data is cleaned: safe links only, capped lists, no surprises", () =
 const files = (extra: Record<string, string | Buffer> = {}) =>
   new Map<string, Buffer>(
     Object.entries({
-      "index.html": `<html><head><title>{{name}}</title><link rel="stylesheet" href="css/site.css"><script src="js/app.js" defer></script></head>
+      "index.html": `<html><head><title>{{name}}</title><link rel="stylesheet" href="css/site.css"></head>
 <body style="background:url(img/bg.png)"><img src="img/logo.png" alt="" srcset="img/logo.png 1x, img/logo2.png 2x"><h1>{{name}}</h1><a href="{{links.github}}">gh</a>
-<script src="js/early.js"></script></body></html>`,
+</body></html>`,
       "css/site.css": `@font-face { font-family: F; src: url("../fonts/f.woff2") } body { background: url(../img/bg.png) } .x { background: url(missing.png) }`,
       "js/app.js": `window.__app = "</script><b>"`,
       "js/early.js": `window.__early = 1`,
@@ -253,29 +298,101 @@ test("the finished page inlines files, locks the sandbox down, and escapes peopl
   const html = renderBundleHtml(files(), "index.html", data);
   // Files from the ZIP are inlined, relative to where they were referenced from.
   assert.match(html, /<style data-folio-file="css\/site\.css">/);
-  assert.match(html, /url\("data:font\/woff2;base64,Rk9OVA=="\)/);
-  assert.match(html, /url\("data:image\/png;base64,Qkc="\)/);
+  assert.match(html, /url\("?data:font\/woff2;base64,Rk9OVA=="?\)/);
+  assert.match(html, /url\("?data:image\/png;base64,Qkc="?\)/);
   assert.match(html, /src="data:image\/png;base64,TE9HTw=="/);
   assert.match(html, /srcset="data:image\/png;base64,TE9HTw== 1x, data:image\/png;base64,TE9HTzI= 2x"/);
   assert.match(html, /url\(missing\.png\)/); // not in the ZIP: left alone
   assert.doesNotMatch(html, /src="js\/|href="css\//);
-  // Scripts: normal ones stay in place, "defer" ones run last, and </script> inside code can't end the tag early.
-  assert.ok(html.indexOf("__early") < html.indexOf("__app"));
-  assert.ok(html.indexOf("__app") > html.indexOf("<h1>"));
-  assert.match(html, /window\.__app = "<\\\/script><b>"/);
-  // The sandbox: CSP first in <head>, data object, link handler.
+  // No script is injected, and external links are marked in HTML instead.
+  assert.doesNotMatch(html, /<script\b/i);
+  assert.doesNotMatch(html, /window\.FOLIO/);
+  assert.match(html, /script-src 'none'/);
+  assert.doesNotMatch(html, /cdnjs|jsdelivr|unpkg/);
+  assert.match(html, /style-src 'unsafe-inline'/);
+  assert.match(html, /fonts\.googleapis\.com/);
   assert.match(html, /^<!doctype html>/);
-  assert.match(html, /<head>\s*<meta charset="utf-8">\s*<meta http-equiv="Content-Security-Policy" content="default-src 'none';/);
+  assert.match(html, /<head>\s*<meta http-equiv="Content-Security-Policy" content="default-src 'none';/);
+  assert.ok(html.indexOf("Content-Security-Policy") < html.indexOf("charset"));
   assert.match(html, /connect-src 'none'/);
   assert.match(html, /form-action 'none'/);
-  assert.match(html, /window\.FOLIO=\{/);
   assert.match(html, /name="viewport"/);
-  assert.match(html, /target.*_blank/);
-  // The person's text is escaped everywhere, including inside the FOLIO data.
+  assert.match(html, /target="_blank"/);
+  // The person's text is escaped, so a name cannot become a real script tag.
   assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
   assert.match(html, /<h1>Ann &lt;\/script&gt;&lt;script&gt;alert\(1\)&lt;\/script&gt;<\/h1>/);
-  assert.match(html, /\\u003c\/script\\u003e\\u003cscript\\u003ealert\(1\)/);
-  assert.match(html, /<a href="https:\/\/github\.com\/ann">/);
+  assert.match(html, /<a href="https:\/\/github\.com\/ann" target="_blank"/);
+});
+
+test("stored templates are rendered with every script removed", () => {
+  const hostile = files({
+    "index.html": `<html><head>
+      <script>alert(1)</script>
+      <script src="js/app.js" defer></script>
+      <meta http-equiv="refresh" content="0;url=https://evil.example">
+    </head><body>
+      <h1>{{name}}</h1>
+      <img src="img/logo.png" onerror="alert(1)">
+      <a href="javascript:alert(1)">bad</a>
+      <a href="{{links.github}}">gh</a>
+      <iframe src="https://evil.example"></iframe>
+      <object data="x"></object>
+      <embed src="x">
+    </body></html>`,
+  });
+  const html = renderBundleHtml(hostile, "index.html", buildRenderData({ personalInfo: { name: "Ann" }, socialLinks: { github: "github.com/ann" } }));
+  assert.doesNotMatch(html, /<script\b/i);
+  assert.doesNotMatch(html, /<\/script/i);
+  assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
+  assert.doesNotMatch(html, /javascript\s*:/i);
+  assert.doesNotMatch(html, /<(iframe|object|embed)\b/i);
+  assert.doesNotMatch(html, /http-equiv\s*=\s*["']?\s*refresh/i);
+  assert.doesNotMatch(html, /__app|alert\(1\)/);
+  assert.match(html, /script-src 'none'/);
+  assert.match(html, /<h1>Ann<\/h1>/);
+  assert.match(html, /src="data:image\/png;base64,TE9HTw=="/);
+  assert.match(html, /<a href="https:\/\/github\.com\/ann" target="_blank"/);
+});
+
+test("parser bypasses are rejected in stored HTML when the page is rendered", () => {
+  const hostile = files({
+    "index.html": `<html><head>
+      <meta charset="utf-8">
+      <meta http-equiv="Content-Security-Policy" content="script-src *">
+      <title>{{name}}</title>
+    </head><body>
+      <h1>{{name}}</h1>
+      <svg/onload=alert(1)></svg>
+      <img/src=x/onerror=alert(1)>
+      <a/href=javascript:alert(1)>js</a>
+      <a href="javascript&colon;alert(1)">colon</a>
+      <a href="java&#9;script:alert(1)">tab</a>
+      <a href="java&#10;script:alert(1)">nl</a>
+      <a href="vbscript:msgbox(1)">vb</a>
+      <a href="data:text/html;base64,PHNjcmlwdD4=">data</a>
+      <base href="https://evil.example">
+      <svg><foreignObject><p>hidden</p></foreignObject></svg>
+      <SCRIPT>alert(1)</SCRIPT>
+      <iframe srcdoc="<script>alert(1)</script>"></iframe>
+      <a href="https://github.com/ann">gh</a>
+      <img src="data:image/png;base64,iVBOR" alt="">
+    </body></html>`,
+  });
+  const html = renderBundleHtml(hostile, "index.html", buildRenderData({ personalInfo: { name: "Ann" }, socialLinks: { github: "github.com/ann" } }));
+  assert.doesNotMatch(html, /<script\b/i);
+  assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
+  assert.doesNotMatch(html, /javascript\s*:/i);
+  assert.doesNotMatch(html, /vbscript\s*:/i);
+  assert.doesNotMatch(html, /data:text\/html/i);
+  assert.doesNotMatch(html, /<base\b/i);
+  assert.doesNotMatch(html, /foreignobject/i);
+  assert.doesNotMatch(html, /srcdoc/i);
+  assert.doesNotMatch(html, /script-src \*/);
+  assert.match(html, /<h1>Ann<\/h1>/);
+  assert.match(html, /<img src="data:image\/png;base64,iVBOR"/);
+  assert.match(html, /script-src 'none'/);
+  assert.ok(html.indexOf("Content-Security-Policy") < html.indexOf("charset"));
+  assert.match(html, /<a href="https:\/\/github\.com\/ann" target="_blank"/);
 });
 
 test("uploads are checked for things that won't work in the sandbox", () => {
@@ -293,7 +410,7 @@ test("uploads are checked for things that won't work in the sandbox", () => {
   assert.match(warnings, /link to “about\.html”/);
   assert.match(warnings, /http:\/\/example\.com\/x\.png/);
   assert.match(warnings, /not in the ZIP: missing\.png/);
-  assert.match(warnings, /script from evil\.example is blocked/);
+  assert.match(warnings, /script from evil\.example isn't allowed/);
   assert.match(warnings, /stylesheet from cdn\.example is blocked/);
   assert.match(warnings, /Forms can't be submitted/);
   assert.match(warnings, /<iframe>/);

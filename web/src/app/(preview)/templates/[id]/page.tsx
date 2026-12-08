@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { PortfolioRenderer } from "@/components/portfolio-renderer";
+import { StudioUpgrade } from "@/components/studio-upgrade";
 import { UseTemplateLink } from "@/components/marketing/use-template-link";
 import { findPersona, samplePersonas, toSamplePortfolio } from "@/components/marketing/sample-data";
 import { loadTemplates } from "@/components/marketing/template-catalog";
 import { pageMetadata } from "@/lib/metadata";
+import { canPublishTemplate } from "@/lib/studio-entitlement";
 import "@/components/marketing/marketing.css";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ as?: string }> };
@@ -77,6 +79,11 @@ export default async function TemplatePreviewPage({ params, searchParams }: Prop
         </div>
       </header>
       <main id="main-content">
+        {template.premium && !canPublishTemplate(template).allowed ? (
+          <div className="mx-auto max-w-3xl px-4 pt-6 sm:px-6">
+            <StudioUpgrade templateName={template.name} />
+          </div>
+        ) : null}
         <PortfolioRenderer portfolio={toSamplePortfolio(persona, template.id)} template={template} />
       </main>
     </>

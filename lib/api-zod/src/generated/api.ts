@@ -50,6 +50,7 @@ export const GetCurrentPortfolioResponse = zod.object({
   "headline": zod.string(),
   "email": zod.string(),
   "phone": zod.string(),
+  "whatsapp": zod.string().optional(),
   "location": zod.string(),
   "summary": zod.string(),
   "avatar": zod.string().nullish()
@@ -103,6 +104,7 @@ export const CreatePortfolioBody = zod.object({
   "headline": zod.string(),
   "email": zod.string(),
   "phone": zod.string(),
+  "whatsapp": zod.string().optional(),
   "location": zod.string(),
   "summary": zod.string(),
   "avatar": zod.string().nullish()
@@ -152,6 +154,7 @@ export const CreatePortfolioResponse = zod.object({
   "headline": zod.string(),
   "email": zod.string(),
   "phone": zod.string(),
+  "whatsapp": zod.string().optional(),
   "location": zod.string(),
   "summary": zod.string(),
   "avatar": zod.string().nullish()
@@ -209,6 +212,7 @@ export const UpdatePortfolioBody = zod.object({
   "headline": zod.string(),
   "email": zod.string(),
   "phone": zod.string(),
+  "whatsapp": zod.string().optional(),
   "location": zod.string(),
   "summary": zod.string(),
   "avatar": zod.string().nullish()
@@ -258,6 +262,7 @@ export const UpdatePortfolioResponse = zod.object({
   "headline": zod.string(),
   "email": zod.string(),
   "phone": zod.string(),
+  "whatsapp": zod.string().optional(),
   "location": zod.string(),
   "summary": zod.string(),
   "avatar": zod.string().nullish()
@@ -318,6 +323,7 @@ export const GetPortfolioResponse = zod.object({
   "headline": zod.string(),
   "email": zod.string(),
   "phone": zod.string(),
+  "whatsapp": zod.string().optional(),
   "location": zod.string(),
   "summary": zod.string(),
   "avatar": zod.string().nullish()
@@ -378,6 +384,7 @@ export const PublishPortfolioResponse = zod.object({
   "headline": zod.string(),
   "email": zod.string(),
   "phone": zod.string(),
+  "whatsapp": zod.string().optional(),
   "location": zod.string(),
   "summary": zod.string(),
   "avatar": zod.string().nullish()
@@ -438,6 +445,7 @@ export const UnpublishPortfolioResponse = zod.object({
   "headline": zod.string(),
   "email": zod.string(),
   "phone": zod.string(),
+  "whatsapp": zod.string().optional(),
   "location": zod.string(),
   "summary": zod.string(),
   "avatar": zod.string().nullish()
@@ -509,6 +517,7 @@ export const GetPublicPortfolioResponse = zod.object({
   "headline": zod.string(),
   "email": zod.string(),
   "phone": zod.string(),
+  "whatsapp": zod.string().optional(),
   "location": zod.string(),
   "summary": zod.string(),
   "avatar": zod.string().nullish()
@@ -638,6 +647,7 @@ export const ParseResumeResponse = zod.object({
   "headline": zod.string(),
   "email": zod.string(),
   "phone": zod.string(),
+  "whatsapp": zod.string().optional(),
   "location": zod.string(),
   "summary": zod.string(),
   "avatar": zod.string().nullish()

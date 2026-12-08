@@ -29,7 +29,7 @@ export function AcademicTemplate({ view, compact, idPrefix, theme }: TemplatePro
   const contacts = contactLinks(view);
 
   return (
-    <TemplateRoot theme={theme} compact={compact}>
+    <TemplateRoot theme={theme} compact={compact} view={view}>
       <div className="mx-auto max-w-4xl px-6 py-14 @2xl:px-12 @2xl:py-20">
         <header id={id("intro")} className="text-center">
           <Title className="t-display text-4xl leading-tight font-semibold tracking-tight @2xl:text-6xl">{view.name || "Your name"}</Title>

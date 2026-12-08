@@ -9,7 +9,7 @@ import { useTemplates } from "@/lib/use-templates";
 import { blankContent } from "@/lib/types";
 
 const details = [
-  "Upload a PDF or DOCX. Folio's AI pulls out your details, or you can start from a blank page.",
+  "Upload a PDF, DOC, or DOCX. Folio reads your details, or you can fill the page in section by section.",
   "Check your name, headline, and contact details, and write a line or two about yourself.",
   "Tell Folio what you do and what the portfolio is for.",
   "Pick a template. Every preview uses your own content.",

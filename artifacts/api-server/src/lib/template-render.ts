@@ -1,4 +1,5 @@
-import { normalizeBundlePath } from "./template-bundle";
+import { decodeMarkup, normalizeBundlePath } from "./template-bundle";
+import { neutralizeActiveContent } from "./template-markup";
 import { parse, type DefaultTreeAdapterTypes } from "parse5";
 
 /*
@@ -6,20 +7,21 @@ import { parse, type DefaultTreeAdapterTypes } from "parse5";
  * self-contained HTML document for a sandboxed <iframe>.
  *
  *  1. {{placeholders}} are filled in (a small, safe Mustache subset).
- *  2. Local CSS, JavaScript, images and fonts from the ZIP are inlined, so the
- *     document needs no other requests from Folio.
- *  3. A Content-Security-Policy is added: no fetch/XHR, no forms,
- *     no frames, and scripts only from a short list of public CDNs.
+ *  2. Local CSS, images and fonts from the ZIP are inlined, so the document
+ *     needs no other requests from Folio. Scripts are removed, not inlined.
+ *  3. A Content-Security-Policy is added: script-src 'none', no fetch/XHR,
+ *     no forms, and no frames. Styles and fonts still load.
  *
- * The frontend shows the result in an iframe with sandbox="allow-scripts" (never
- * allow-same-origin), so template JavaScript can't reach Folio's cookies, pages
- * or API. The CSP is a second layer for when someone opens the HTML directly.
+ * The frontend shows the result in an iframe with no allow-scripts and no
+ * allow-same-origin. The CSP is a second layer for documents that are opened
+ * outside that frame. Links to other sites are given target="_blank" in HTML,
+ * because the frame cannot run a click handler.
  */
 
 export class TemplateRenderError extends Error {}
 
-/** HTML escaping is not JavaScript/CSS escaping. Only interpolate in text or
- * quoted, non-executable attributes; JavaScript must use window.FOLIO instead. */
+/** HTML escaping is not CSS escaping. Only interpolate in text or quoted,
+ * non-executable attributes. Templates cannot run script. */
 export function validatePlaceholderContexts(source: string) {
   // The HTML parser treats <{{name}}> as text, but substitution could turn it
   // into a real tag. Never allow dynamic tag names, including malformed prefixes.
@@ -60,20 +62,19 @@ export function validatePlaceholderContexts(source: string) {
     while (interval < safe.length && safe[interval].end <= match.index) interval++;
     const range = safe[interval];
     if (!range || range.start > match.index || range.end < match.index + match[0].length) {
-      throw new TemplateRenderError(`Unsafe placeholder ${match[0]}. Use placeholders in text or quoted text attributes, safe link fields in href, and window.FOLIO in JavaScript. Never put placeholders in scripts, styles, event handlers or unquoted attributes.`);
+      throw new TemplateRenderError(`Unsafe placeholder ${match[0]}. Use placeholders in text or quoted text attributes and safe link fields in href. Never put placeholders in scripts, styles, event handlers or unquoted attributes.`);
     }
   }
 }
 
 /* ---------- allowed hosts (also used for upload warnings) ---------------------- */
 
-export const SCRIPT_HOSTS = ["cdnjs.cloudflare.com", "cdn.jsdelivr.net", "unpkg.com"];
-export const STYLE_HOSTS = [...SCRIPT_HOSTS, "fonts.googleapis.com"];
-export const FONT_HOSTS = [...SCRIPT_HOSTS, "fonts.gstatic.com"];
+export const STYLE_HOSTS = ["fonts.googleapis.com"];
+export const FONT_HOSTS = ["fonts.gstatic.com", "fonts.googleapis.com"];
 
 const CSP = [
   "default-src 'none'",
-  `script-src 'unsafe-inline' ${SCRIPT_HOSTS.map((host) => `https://${host}`).join(" ")}`,
+  "script-src 'none'",
   `style-src 'unsafe-inline' ${STYLE_HOSTS.map((host) => `https://${host}`).join(" ")}`,
   `font-src data: ${FONT_HOSTS.map((host) => `https://${host}`).join(" ")}`,
   "img-src data: blob: https:",
@@ -332,9 +333,12 @@ function resolveRef(ref: string, baseDir: string) {
 }
 
 function dataUri(path: string, files: Files) {
-  const data = files.get(path);
-  const mime = MIME[path.slice(path.lastIndexOf(".") + 1).toLowerCase()];
-  return data && mime ? `data:${mime};base64,${data.toString("base64")}` : null;
+  let data = files.get(path);
+  const extension = path.slice(path.lastIndexOf(".") + 1).toLowerCase();
+  const mime = MIME[extension];
+  if (!data || !mime) return null;
+  if (extension === "svg") data = Buffer.from(neutralizeActiveContent(decodeMarkup(data), "svg"));
+  return `data:${mime};base64,${data.toString("base64")}`;
 }
 
 function processCss(css: string, baseDir: string, files: Files, depth = 0): string {
@@ -349,7 +353,7 @@ function processCss(css: string, baseDir: string, files: Files, depth = 0): stri
   return out.replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/gi, (match, _quote, ref: string) => {
     const path = resolveRef(ref, baseDir);
     const uri = path && dataUri(path, files);
-    return uri ? `url("${uri}")` : match;
+    return uri ? `url(${uri})` : match;
   });
 }
 
@@ -414,36 +418,10 @@ function inlineAssets(html: string, files: Files, entryDir: string) {
     return `<style data-folio-file="${escapeHtml(path)}">\n${processCss(file.toString("utf8"), dirnameOf(path), files).replace(/<\/style/gi, "<\\/style")}\n</style>`;
   });
 
-  // 4. <script src="local.js"> becomes an inline script. Classic scripts marked defer
-  //    move to the end of <body>, which keeps their "run after the page is parsed" timing.
-  const deferred: string[] = [];
-  out = out.replace(/<script\b([^>]*)>\s*<\/script\s*>/gi, (match, attrs: string) => {
-    const src = getAttribute(attrs, "src");
-    const path = src ? resolveRef(src, entryDir) : null;
-    const file = path ? files.get(path) : undefined;
-    if (!path || !file) return match;
-    const kept = attrs.replace(/\s+(src|defer|async|integrity|crossorigin)(\s*=\s*("[^"]*"|'[^']*'|[^\s>]+))?/gi, "");
-    const tag = `<script${kept}>\n${file.toString("utf8").replace(/<\/script/gi, "<\\/script")}\n</script>`;
-    if (/\sdefer(\s|=|>|$)/i.test(` ${attrs} `) && !/type\s*=\s*["']?module/i.test(attrs)) {
-      deferred.push(tag);
-      return "";
-    }
-    return tag;
-  });
-  if (deferred.length) {
-    const close = out.toLowerCase().lastIndexOf("</body>");
-    out = close === -1 ? `${out}\n${deferred.join("\n")}` : `${out.slice(0, close)}${deferred.join("\n")}\n${out.slice(close)}`;
-  }
   return out;
 }
 
 /* ---------- injected into every document --------------------------------------- */
-
-// Links open in a new tab (an iframe can't navigate the page), and javascript: links do nothing.
-const LINK_SCRIPT = `(function(){document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=(a.getAttribute("href")||"").trim();if(/^javascript:/i.test(h)){e.preventDefault();return}if(h.charAt(0)==="#"||/^(mailto|tel):/i.test(h))return;a.setAttribute("target","_blank");a.setAttribute("rel","noopener noreferrer")},true)})();`;
-
-const safeJson = (value: unknown) =>
-  JSON.stringify(value).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
 
 function injectHead(html: string, injection: string) {
   const doctype = /^\s*<!doctype/i.test(html) ? "" : "<!doctype html>\n";
@@ -464,14 +442,14 @@ function injectHead(html: string, injection: string) {
 export function renderBundleHtml(files: Files, entry: string, data: RenderData) {
   const source = files.get(entry);
   if (!source) throw new TemplateRenderError(`The template has no ${entry}.`);
-  const original = source.toString("utf8");
+  const original = decodeMarkup(source);
   validatePlaceholderContexts(original);
   const filled = renderMustache(original, data);
-  const inlined = inlineAssets(filled, files, dirnameOf(entry));
+  const inlined = neutralizeActiveContent(inlineAssets(filled, files, dirnameOf(entry)));
   const viewport = /name\s*=\s*["']viewport["']/i.test(inlined) ? "" : '<meta name="viewport" content="width=device-width, initial-scale=1">\n';
   const html = injectHead(
     inlined,
-    `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">\n${viewport}<script>window.FOLIO=${safeJson(data)};${LINK_SCRIPT}</script>\n`,
+    `<meta http-equiv="Content-Security-Policy" content="${CSP}">\n<meta charset="utf-8">\n${viewport}`,
   );
   if (html.length > 8 * 1024 * 1024) throw new TemplateRenderError("The finished page is too large. Optimise images and fonts.");
   return html;
@@ -482,7 +460,7 @@ export function renderBundleHtml(files: Files, entry: string, data: RenderData) 
 /** Things that won't work inside the sandbox, or that look like mistakes. */
 export function analyzeBundle(files: Files, entry: string): string[] {
   const warnings = new Set<string>();
-  const html = files.get(entry)?.toString("utf8") ?? "";
+  const html = files.get(entry) ? decodeMarkup(files.get(entry)!) : "";
   const entryDir = dirnameOf(entry);
   const scripts = [...files].filter(([path]) => /\.m?js$/i.test(path)).map(([, data]) => data.toString("utf8"));
   const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map((match) => match[1]);
@@ -493,8 +471,8 @@ export function analyzeBundle(files: Files, entry: string): string[] {
     .replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
   const styles = [...[...files].filter(([path]) => /\.css$/i.test(path)).map(([, data]) => data.toString("utf8")), ...[...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1])].join("\n");
 
-  if (!/\{\{/.test(html) && !/\bFOLIO\b/.test(code + html)) {
-    warnings.add("This template doesn't use any {{placeholders}} or window.FOLIO, so every portfolio would show the same text.");
+  if (!/\{\{/.test(html)) {
+    warnings.add("This template doesn't use any {{placeholders}}, so every portfolio would show the same text.");
   }
 
   const missing = new Set<string>();
@@ -517,7 +495,7 @@ export function analyzeBundle(files: Files, entry: string): string[] {
       let host: string;
       try { host = new URL(value.trim(), "https://x.invalid").hostname; }
       catch { warnings.add(`“${value}” is not a valid resource URL.`); continue; }
-      if (tag === "script" && !SCRIPT_HOSTS.includes(host)) warnings.add(`The script from ${host} is blocked. Scripts can only load from: ${SCRIPT_HOSTS.join(", ")}. Put the file in the ZIP instead.`);
+      if (tag === "script") warnings.add(`The script from ${host} isn't allowed. Scripts are removed and cannot run.`);
       if (tag === "link" && /stylesheet/i.test(attrs) && !STYLE_HOSTS.includes(host)) warnings.add(`The stylesheet from ${host} is blocked. Styles can only load from: ${STYLE_HOSTS.join(", ")}. Put the file in the ZIP instead.`);
     } else checkLocal(value, entryDir);
     if (tag === "form") warnings.add("Forms can't be submitted inside templates.");
@@ -534,7 +512,7 @@ export function analyzeBundle(files: Files, entry: string): string[] {
   if (/\b(fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)/.test(code)) warnings.add("Network requests (fetch, XMLHttpRequest, WebSocket…) are blocked inside templates.");
   if (/\b(eval\s*\(|new\s+Function\s*\()/.test(code)) warnings.add("eval() and new Function() are blocked inside templates.");
   if (/\b(localStorage|sessionStorage|indexedDB|document\.cookie)\b/.test(code)) warnings.add("localStorage, sessionStorage, IndexedDB and cookies aren't available inside templates; using them throws an error.");
-  if (/@import\s+(?:url\(\s*)?["']?https?:/i.test(styles)) warnings.add("A CSS @import from the web may be blocked. Fonts and styles can only load from the allowed CDNs; use <link> tags for those.");
+  if (/@import\s+(?:url\(\s*)?["']?https?:/i.test(styles)) warnings.add("A CSS @import from the web may be blocked. Fonts can load from fonts.googleapis.com; put other styles in the ZIP.");
 
   return [...warnings].slice(0, 12);
 }

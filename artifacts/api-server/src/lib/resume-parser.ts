@@ -9,6 +9,7 @@ export interface PortfolioContent {
     headline: string;
     email: string;
     phone: string;
+    whatsapp?: string;
     location: string;
     summary: string;
     avatar: string | null;
@@ -50,6 +51,7 @@ const portfolioContentSchema = zod.object({
     headline: zod.string().default(""),
     email: zod.string().default(""),
     phone: zod.string().default(""),
+    whatsapp: zod.string().default(""),
     location: zod.string().default(""),
     summary: zod.string().default(""),
     avatar: zod.string().nullable().default(null),
@@ -98,13 +100,20 @@ export async function extractText(buffer: Buffer, mimeType: string): Promise<str
     return data.text;
   }
   
-  if (mimeType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
-    const result = await mammoth.extractRawText({ buffer });
-    if (!result.value || !result.value.trim()) throw new Error("The resume appears to be empty.");
-    return result.value;
+  if (mimeType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || mimeType === "application/msword") {
+    try {
+      const result = await mammoth.extractRawText({ buffer });
+      if (!result.value || !result.value.trim()) throw new Error("The resume appears to be empty.");
+      return result.value;
+    } catch (error) {
+      if (mimeType === "application/msword") {
+        throw new Error("This .doc file couldn't be read. Save it as DOCX or PDF and upload it again.");
+      }
+      throw error;
+    }
   }
   
-  throw new Error("Upload a PDF or DOCX resume.");
+  throw new Error("Upload a PDF, DOC, or DOCX resume.");
 }
 
 const newId = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
@@ -157,6 +166,7 @@ export async function structureWithGemini(text: string): Promise<{ content: Port
                 headline: "",
                 email: "",
                 phone: "",
+                whatsapp: "",
                 location: "",
                 summary: "",
                 avatar: null
@@ -293,6 +303,7 @@ export function structureLocally(text: string): { content: PortfolioContent; war
       headline: "",
       email,
       phone,
+      whatsapp: "",
       location: "",
       summary: "",
       avatar: null,

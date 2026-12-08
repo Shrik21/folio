@@ -25,7 +25,7 @@ export function SidebarTemplate({ view, compact, idPrefix, theme }: TemplateProp
   const sideLabel = "t-accent text-xs font-semibold tracking-[0.12em] uppercase";
 
   return (
-    <TemplateRoot theme={theme} compact={compact}>
+    <TemplateRoot theme={theme} compact={compact} view={view}>
       <div className={cn("@4xl:grid @4xl:grid-cols-[340px_minmax(0,1fr)]", !compact && "@4xl:min-h-dvh")}>
         <aside className="t-surface-alt t-border border-b px-6 py-10 @4xl:border-r @4xl:border-b-0 @4xl:px-8 @4xl:py-14">
           <div className={cn(!compact && "@4xl:sticky @4xl:top-10")}>

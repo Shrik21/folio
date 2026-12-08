@@ -23,7 +23,7 @@ export function CleanTemplate({ view, compact, idPrefix, theme }: TemplateProps)
   const contacts = contactLinks(view);
 
   return (
-    <TemplateRoot theme={theme} compact={compact}>
+    <TemplateRoot theme={theme} compact={compact} view={view}>
       <div className="mx-auto max-w-5xl px-5 @2xl:px-10">
         <header className="t-border flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b py-5">
           <a href={`#${id("intro")}`} className="t-display text-lg font-semibold tracking-tight">

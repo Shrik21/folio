@@ -6,6 +6,7 @@ import { ArrowRight, Lock } from "lucide-react";
 import { OnboardingShell } from "@/components/onboarding-shell";
 import { TemplatePicker } from "@/components/template-picker";
 import { readDraft, saveDraft } from "@/lib/onboarding-draft";
+import { canPublishTemplate } from "@/lib/studio-entitlement";
 import { DEFAULT_TEMPLATE_ID } from "@/lib/template-catalog";
 import { blankContent } from "@/lib/types";
 import { useTemplates } from "@/lib/use-templates";
@@ -26,9 +27,9 @@ export default function TemplatesStep() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm">
             Selected: <strong>{selected?.name ?? "Clean Professional"}</strong>
-            {selected?.premium ? (
+            {selected?.premium && !canPublishTemplate(selected).allowed ? (
               <span className="mt-1 flex items-center gap-1.5 text-muted sm:mt-0 sm:ml-2 sm:inline-flex">
-                <Lock className="h-3.5 w-3.5" aria-hidden /> Studio preview: you&apos;ll need a free template to publish today.
+                <Lock className="h-3.5 w-3.5" aria-hidden /> Studio preview. Publishing unlocks with Studio.
               </span>
             ) : null}
           </p>

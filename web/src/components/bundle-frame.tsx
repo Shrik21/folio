@@ -8,12 +8,12 @@ import type { PortfolioContent } from "@/lib/types";
  * Shows an HTML template (one uploaded as a ZIP) filled with a person's
  * portfolio, inside a sandboxed iframe.
  *
- * The sandbox deliberately omits `allow-same-origin`: the template's JavaScript
- * runs with no access to Folio's cookies, pages or API, can't submit forms, and
- * can't navigate the page. Mail and phone links work, and other links open in a
- * new tab. The document itself also carries a strict Content-Security-Policy.
+ * Scripts do not run: there is no `allow-scripts` and no `allow-same-origin`.
+ * The document's Content-Security-Policy is `script-src 'none'`. Mail and phone
+ * links still open. http(s) links are marked to open in a new tab; that tab stays
+ * sandboxed. The frame cannot reach Folio's cookies, pages, or API.
  */
-const SANDBOX = "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-to-custom-protocols";
+const SANDBOX = "allow-popups allow-top-navigation-to-custom-protocols";
 
 // Rendered documents by template + content, so previews don't refetch.
 const rendered = new Map<string, string>();
