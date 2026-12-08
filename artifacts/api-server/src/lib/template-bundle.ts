@@ -18,10 +18,16 @@ export const BUNDLE_LIMITS = {
 } as const;
 
 export const MANIFEST_NAMES = ["folio-template.json", "template.json"] as const;
+/** Template assets only. Script and executable files are rejected even if a later change adds them here. */
 const ALLOWED_EXTENSIONS = new Set([
-  "html", "htm", "css", "js", "mjs", "json", "txt", "md",
+  "html", "htm", "css", "json", "txt", "md",
   "svg", "png", "jpg", "jpeg", "gif", "webp", "avif", "ico",
   "woff", "woff2", "ttf", "otf",
+]);
+const SCRIPT_OR_EXECUTABLE = new Set([
+  "js", "mjs", "cjs", "jsx", "ts", "tsx", "php", "phtml", "py", "rb", "pl", "pm", "sh", "bash", "zsh",
+  "ps1", "bat", "cmd", "exe", "dll", "so", "dylib", "jar", "wasm", "com", "scr", "vbs", "wsf",
+  "msi", "apk", "cgi", "asp", "aspx", "jsp", "hta", "bin",
 ]);
 const IGNORED = (path: string) => /(^|\/)(__MACOSX|\.git)\//.test(path) || /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(path);
 
@@ -138,6 +144,17 @@ export function normalizeBundlePath(path: string) {
 
 const extensionOf = (path: string) => path.slice(path.lastIndexOf(".") + 1).toLowerCase();
 
+/** PE, ELF, Mach-O, Java class, and shell scripts, even when the extension is disguised. */
+function looksExecutable(data: Buffer) {
+  if (data.length >= 2 && data[0] === 0x4d && data[1] === 0x5a) return true;
+  if (data.length >= 4 && data[0] === 0x7f && data[1] === 0x45 && data[2] === 0x4c && data[3] === 0x46) return true;
+  if (data.length >= 4) {
+    const mark = data.readUInt32BE(0);
+    if (mark === 0xfeedface || mark === 0xfeedfacf || mark === 0xcafebabe) return true;
+  }
+  return data.length >= 2 && data[0] === 0x23 && data[1] === 0x21;
+}
+
 /** Reads and validates a template ZIP. Throws BundleError with plain-language messages. */
 export function parseBundleZip(zip: Buffer): ParsedBundle {
   if (zip.length > BUNDLE_LIMITS.zipBytes) throw new BundleError(`This ZIP is larger than ${BUNDLE_LIMITS.zipBytes / 1024 / 1024} MB. Optimise images and fonts and try again.`);
@@ -162,14 +179,29 @@ export function parseBundleZip(zip: Buffer): ParsedBundle {
   const strip = kept.every((entry) => entry.path.includes("/")) && firstSegments.size === 1 ? `${[...firstSegments][0]}/` : "";
 
   const files = new Map<string, Buffer>();
+  const scripts: string[] = [];
   const rejected: string[] = [];
   for (const entry of kept) {
     const relative = normalizeBundlePath(strip ? entry.path.slice(strip.length) : entry.path);
     if (!relative) throw new BundleError(`“${entry.path}” has an unsafe path. File paths must stay inside the ZIP.`);
     if (relative.split("/").some((segment) => segment.startsWith("."))) continue; // hidden files
-    if (!ALLOWED_EXTENSIONS.has(extensionOf(relative))) rejected.push(relative);
+    const extension = extensionOf(relative);
+    if (SCRIPT_OR_EXECUTABLE.has(extension) || looksExecutable(entry.data) || (extension === "svg" && /<script\b/i.test(entry.data.toString("utf8")))) {
+      scripts.push(relative);
+      continue;
+    }
+    if (!ALLOWED_EXTENSIONS.has(extension)) {
+      rejected.push(relative);
+      continue;
+    }
     if (files.has(relative)) throw new BundleError(`“${relative}” appears more than once in this ZIP.`);
     files.set(relative, entry.data);
+  }
+  if (scripts.length) {
+    const shown = scripts.slice(0, 5).join(", ");
+    throw new BundleError(`This ZIP contains script or executable files, which aren't allowed: ${shown}${scripts.length > 5 ? ` and ${scripts.length - 5} more` : ""}.`, [
+      "Templates may use HTML, CSS, JSON, text, images, and fonts. JavaScript files are not accepted.",
+    ]);
   }
   if (rejected.length) {
     const shown = rejected.slice(0, 5).join(", ");
@@ -207,7 +239,7 @@ export function parseBundleZip(zip: Buffer): ParsedBundle {
   if (!entry || !/\.html?$/i.test(entry)) throw new BundleError(`${manifestName} has problems.`, ["entry: This must be an .html file inside the ZIP, such as index.html."]);
   const entryFile = files.get(entry);
   if (!entryFile) throw new BundleError(`The ZIP has no ${entry}. Add it at the top level, or set "entry" in ${manifestName}.`);
-  if (entryFile.length > BUNDLE_LIMITS.htmlBytes) throw new BundleError(`${entry} is larger than ${BUNDLE_LIMITS.htmlBytes / 1024} KB. Move big scripts and styles into separate .js and .css files.`);
+  if (entryFile.length > BUNDLE_LIMITS.htmlBytes) throw new BundleError(`${entry} is larger than ${BUNDLE_LIMITS.htmlBytes / 1024} KB. Move large styles into a separate .css file.`);
 
   const bytes = [...files.values()].reduce((sum, data) => sum + data.length, 0);
   return {

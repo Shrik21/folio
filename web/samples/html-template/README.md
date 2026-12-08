@@ -8,7 +8,7 @@ Edit these files, zip them, and upload the ZIP in **Admin → Templates**. See `
 |---|---|
 | `folio-template.json` | **Required.** The template's id, name, description and category |
 | `index.html` | **Required.** The page. `{{placeholders}}` are replaced with each person's details |
-| `style.css`, `script.js` | Your CSS and JavaScript. Link them normally; Folio bundles them |
+| `style.css` | Your CSS. Link it normally; Folio bundles it. JavaScript files are rejected |
 | `assets/` | Images and fonts (png, jpg, svg, webp, woff2…). Reference them with relative paths |
 
 ## The manifest (`folio-template.json`)
@@ -43,4 +43,4 @@ Edit these files, zip them, and upload the ZIP in **Admin → Templates**. See `
 | `{{hasProjects}}` `{{hasExperience}}` `{{hasEducation}}` `{{hasSkills}}` `{{hasLinks}}` | True when there's something to show |
 | `{{year}}` | The current year |
 
-Everything is HTML-escaped, so a person's text can't break the page. In JavaScript, the same data is in `window.FOLIO`.
+Everything is HTML-escaped, so a person's text can't break the page. Separate script files (`.js`, `.php`, `.sh`, and other executables) are rejected. Keep the template to HTML, CSS, images, and fonts.

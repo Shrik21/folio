@@ -169,7 +169,11 @@ test("bundle problems are explained in plain language", () => {
   fail({ ...goodFiles(), "server.php": "<?php" }, /aren't allowed: server\.php/);
   fail({ ...goodFiles(), "run.exe": "x" }, /aren't allowed: run\.exe/);
   fail({ "folio-template.json": manifest() }, /no index\.html/);
-  fail({ ...goodFiles(), "folio-template.json": manifest({ entry: "main.js" }), "main.js": "x" }, /problems/, /\.html/);
+  fail({ ...goodFiles(), "folio-template.json": manifest({ entry: "main.txt" }), "main.txt": "x" }, /problems/, /\.html/);
+  fail({ ...goodFiles(), "app.js": "alert(1)" }, /script or executable/);
+  fail({ ...goodFiles(), "run.sh": "echo hi" }, /script or executable/);
+  fail({ ...goodFiles(), "photo.png": "MZ\u0000\u0000" }, /script or executable/);
+  fail({ ...goodFiles(), "icon.svg": "<svg><script>alert(1)</script></svg>" }, /script or executable/);
   fail({ ...goodFiles(), "../evil.html": "x" }, /unsafe path/);
 });
 

@@ -517,7 +517,7 @@ export function analyzeBundle(files: Files, entry: string): string[] {
       let host: string;
       try { host = new URL(value.trim(), "https://x.invalid").hostname; }
       catch { warnings.add(`“${value}” is not a valid resource URL.`); continue; }
-      if (tag === "script" && !SCRIPT_HOSTS.includes(host)) warnings.add(`The script from ${host} is blocked. Scripts can only load from: ${SCRIPT_HOSTS.join(", ")}. Put the file in the ZIP instead.`);
+      if (tag === "script" && !SCRIPT_HOSTS.includes(host)) warnings.add(`The script from ${host} is blocked. External scripts aren't allowed.`);
       if (tag === "link" && /stylesheet/i.test(attrs) && !STYLE_HOSTS.includes(host)) warnings.add(`The stylesheet from ${host} is blocked. Styles can only load from: ${STYLE_HOSTS.join(", ")}. Put the file in the ZIP instead.`);
     } else checkLocal(value, entryDir);
     if (tag === "form") warnings.add("Forms can't be submitted inside templates.");

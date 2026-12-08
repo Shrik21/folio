@@ -13,7 +13,6 @@ import {
   TEMPLATE_LAYOUTS,
   TemplateDefinition,
   describeIssues,
-  getBundleZip,
   listAllTemplates,
   removeTemplateRecord,
   resolveTemplate,
@@ -83,24 +82,6 @@ router.get("/admin/templates", requireAdmin, async (_req, res) => {
       zip: { manifest: MANIFEST_NAMES[0], maxBytes: BUNDLE_LIMITS.zipBytes, maxFiles: BUNDLE_LIMITS.entries, categoryHelp: categoryHelp() },
     },
   });
-});
-
-/** Downloads an HTML template's ZIP, to edit and upload again. */
-router.get("/admin/templates/:id/bundle", requireAdmin, async (req, res) => {
-  const id = String(req.params.id);
-  const template = await resolveTemplate(id);
-  if (!template || template.kind !== "bundle") return res.status(404).json({ message: "That template has no ZIP to download." });
-  try {
-    const zip = await getBundleZip(id);
-    if (!zip) return res.status(404).json({ message: "The files for this template are missing. Upload the ZIP again." });
-    res.setHeader("Content-Type", "application/zip");
-    res.setHeader("Content-Disposition", `attachment; filename="${id}.zip"`);
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    return res.send(zip);
-  } catch (error) {
-    logger.error({ err: error }, "Downloading template files failed");
-    return res.status(503).json({ message: "The template files couldn't be loaded because the database isn't reachable." });
-  }
 });
 
 /** Checks a template file without saving it, so the admin can preview first. */

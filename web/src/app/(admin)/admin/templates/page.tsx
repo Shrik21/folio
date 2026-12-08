@@ -348,7 +348,7 @@ export default function AdminTemplatesPage() {
       <main id="main-content" className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
         <PageHeader
           title="Templates"
-          description="Add a template by uploading a ZIP of HTML, CSS and JavaScript with a small manifest that names its category, or a small JSON file that restyles one of the 12 built-in layouts. You can also hide, restyle or reset the built-in templates. Changes reach everyone within a minute."
+          description="Add a template by uploading a ZIP of HTML, CSS, images, and fonts with a small manifest that names its category, or a small JSON file that restyles one of the 12 built-in layouts. Script and executable files are rejected. You can also hide, restyle or reset the built-in templates. Changes reach everyone within a minute."
           actions={
             <>
               <a href="/samples/folio-template-sample.zip" download className={buttonSecondary}>
@@ -393,7 +393,7 @@ export default function AdminTemplatesPage() {
             </span>
             <div>
               <p className="font-semibold">{checking ? "Checking the file…" : "Drop a template here"}</p>
-              <p className="mt-1 text-sm text-muted">A .zip of HTML, CSS and JavaScript (up to 4 MB), or a .json colours file. You&apos;ll see a preview before anything is saved.</p>
+              <p className="mt-1 text-sm text-muted">A .zip of HTML, CSS, images, and fonts (up to 4 MB), or a .json colours file. Script files are rejected. You&apos;ll see a preview before anything is saved.</p>
             </div>
             <label className={cn(buttonPrimary, "cursor-pointer")}>
               <Upload className="h-4 w-4" aria-hidden /> Choose file
@@ -409,7 +409,7 @@ export default function AdminTemplatesPage() {
               />
             </label>
             <p className="text-xs text-muted">
-              Tip: download any template below and edit it. Keep the same id to update it, or change the id to create a new one.
+              Tip: colour templates can be downloaded as JSON and edited. Uploaded HTML stays in the database and is only rendered inside Folio. Keep the same id to update a template, or change the id to create a new one.
             </p>
           </div>
 
@@ -433,10 +433,10 @@ export default function AdminTemplatesPage() {
             <div className="mt-4 space-y-8">
               <div className="grid gap-6 lg:grid-cols-2">
                 <div className="space-y-3">
-                  <p className="font-semibold">Option 1: a ZIP of HTML, CSS and JavaScript</p>
+                  <p className="font-semibold">Option 1: a ZIP of HTML and CSS</p>
                   <ol className="list-decimal space-y-1.5 pl-5 text-muted">
                     <li>
-                      Build the page as <span className="font-mono">index.html</span>, with <span className="font-mono">style.css</span>, <span className="font-mono">script.js</span> and any images or fonts.
+                      Build the page as <span className="font-mono">index.html</span>, with <span className="font-mono">style.css</span> and any images or fonts. Do not include <span className="font-mono">.js</span> or other script files.
                     </li>
                     <li>
                       Write <span className="font-mono">{"{{name}}"}</span>, <span className="font-mono">{"{{headline}}"}</span> and similar where a person&apos;s details go, and{" "}
@@ -463,7 +463,7 @@ export default function AdminTemplatesPage() {
                   <p className="font-semibold">What templates can and can&apos;t do</p>
                   <ul className="list-disc space-y-1.5 pl-5 text-muted">
                     <li>
-                      <strong className="font-semibold text-foreground">JavaScript works</strong> (animations, tabs, scroll effects). It runs in a sandbox with no access to Folio, cookies or storage.
+                      <strong className="font-semibold text-foreground">Script files are rejected</strong> (.js, .php, .sh, executables, and SVG files that contain a script). The page is rendered in a sandbox with no access to Folio, cookies, or storage.
                       <span className="block mt-2">Only upload code you trust. Templates receive portfolio details and can load HTTPS images and approved CDN resources; the sandbox is not a guarantee against sharing those details.</span>
                     </li>
                     <li>fetch/XHR requests, forms, iframes and localStorage are blocked. HTTPS images and approved CDN resources can still load. Scripts and styles can load from cdnjs.cloudflare.com, cdn.jsdelivr.net and unpkg.com; fonts from Google Fonts.</li>
@@ -740,9 +740,7 @@ export default function AdminTemplatesPage() {
                       ) : (
                         <div className="mt-auto flex flex-wrap gap-1.5">
                           {item.kind === "bundle" ? (
-                            <a href={adminTemplates.bundleUrl(item.id)} download className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-xs font-medium hover:border-foreground/30" aria-label={`Download ${item.name} as a ZIP`}>
-                              <Download className="h-3.5 w-3.5" aria-hidden /> Download ZIP
-                            </a>
+                            <span className="inline-flex min-h-8 items-center rounded-lg px-2.5 text-xs text-muted">Stored privately. Rendered only in Folio.</span>
                           ) : (
                             <button type="button" onClick={() => downloadJson(`${item.id}.json`, definitionFor(item))} className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-xs font-medium hover:border-foreground/30" aria-label={`Download ${item.name} as a template file`}>
                               <Download className="h-3.5 w-3.5" aria-hidden /> Download
