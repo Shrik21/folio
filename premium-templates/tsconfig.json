@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": ["vite/client", "node"],
+    "noEmit": true,
+    "moduleResolution": "bundler"
+  },
+  "include": ["src/**/*", "vite.config.ts"]
+}
