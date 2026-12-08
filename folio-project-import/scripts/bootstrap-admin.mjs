@@ -2,12 +2,12 @@ import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const email = process.env.ADMIN_EMAIL ?? "admin@folio.com";
-const password = process.env.ADMIN_PASSWORD ?? "Admin@123";
+const email = process.env.ADMIN_EMAIL?.trim();
+const password = process.env.ADMIN_PASSWORD;
 
-if (!supabaseUrl || !serviceRoleKey) {
+if (!supabaseUrl || !serviceRoleKey || !email || !password) {
   console.error(
-    "Missing SUPABASE_URL (or VITE_SUPABASE_URL) and SUPABASE_SERVICE_ROLE_KEY. Apply the database migration, configure .env, then run this command again.",
+    "Set SUPABASE_URL (or VITE_SUPABASE_URL), SUPABASE_SERVICE_ROLE_KEY, ADMIN_EMAIL, and ADMIN_PASSWORD. This script does not apply a default administrator.",
   );
   process.exit(1);
 }
@@ -57,8 +57,8 @@ async function main() {
   });
   if (profileError) throw profileError;
 
-  console.log(`Admin ready: ${email} (${user.id})`);
-  console.log("Change the bootstrap password immediately after the first production login.");
+  console.log(`Admin profile ready for the configured email (${user.id}).`);
+  console.log("The password was taken from ADMIN_PASSWORD and is not printed.");
 }
 
 main().catch((error) => {

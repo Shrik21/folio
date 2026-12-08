@@ -4,7 +4,15 @@ const ACCOUNT_COOKIE = "folio_local_account";
 const SESSION_COOKIE = "folio_local_user_session";
 const ACCOUNT_DURATION_SECONDS = 60 * 60 * 24 * 30;
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7;
-const LOCAL_SIGNING_SECRET = "folio-local-preview-session-v1-2b66f28d";
+function localSessionSecret() {
+  const secret = process.env["LOCAL_SESSION_SECRET"]?.trim() ?? "";
+  if (secret.length < 32) {
+    throw new Error(
+      "LOCAL_SESSION_SECRET must be set to a random value of at least 32 characters. This leftover import does not include a signing secret.",
+    );
+  }
+  return secret;
+}
 
 type LocalAccount = {
   email: string;
@@ -51,7 +59,7 @@ async function sign(value: string) {
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
-    encoder.encode(LOCAL_SIGNING_SECRET),
+    encoder.encode(localSessionSecret()),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],

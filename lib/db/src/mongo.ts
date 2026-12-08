@@ -38,13 +38,33 @@ type OAuthState = {
 
 type Session = { tokenHash: string; userId: string; expiresAt: Date };
 
-const uri = () => process.env.MONGODB_URI || "";
 const dbName = () => process.env.MONGODB_DATABASE || "folio";
 let clientPromise: Promise<MongoClient> | undefined;
 
+/** Connection string comes only from MONGODB_URI. There is no built-in or fallback URI. */
+export function requireMongoUri(env: NodeJS.ProcessEnv = process.env): string {
+  const uri = env.MONGODB_URI?.trim() ?? "";
+  if (!uri) {
+    throw new Error(
+      "MONGODB_URI must be set when DATABASE_PROVIDER=mongo. The API reads the MongoDB connection string only from that environment variable and will not start without it.",
+    );
+  }
+  if (!/^mongodb(\+srv)?:\/\//i.test(uri)) {
+    throw new Error(
+      "MONGODB_URI must be a mongodb:// or mongodb+srv:// connection string supplied by the environment.",
+    );
+  }
+  return uri;
+}
+
+const providerIsMongo = process.env.DATABASE_PROVIDER?.toLowerCase() === "mongo";
+if (providerIsMongo) {
+  requireMongoUri();
+}
+
 async function database(): Promise<Db> {
-  if (!uri()) throw new Error("MONGODB_URI must be set when DATABASE_PROVIDER=mongo.");
-  clientPromise ??= new MongoClient(uri()).connect();
+  const uri = requireMongoUri();
+  clientPromise ??= new MongoClient(uri).connect();
   return (await clientPromise).db(dbName());
 }
 
@@ -65,7 +85,7 @@ async function collections() {
   return { users, sessions, states, portfolios };
 }
 
-export const isMongoDatabase = () => process.env.DATABASE_PROVIDER?.toLowerCase() === "mongo";
+export const isMongoDatabase = () => providerIsMongo;
 
 export const mongoStore = {
   async saveState(state: OAuthState) {

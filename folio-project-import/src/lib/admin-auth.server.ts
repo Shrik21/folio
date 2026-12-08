@@ -2,14 +2,34 @@ import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server
 
 import type { PortfolioRow, ProfileRow } from "@/integrations/supabase/types";
 
-const ADMIN_EMAIL = "admin@folio.com";
-const ADMIN_PASSWORD = "Admin@123";
 const ADMIN_COOKIE = "folio_admin_session";
 const SESSION_DURATION_SECONDS = 60 * 60 * 8;
 
-// This secret and the credentials intentionally live in this server-only module.
-// They are never included in the browser bundle.
-const SESSION_SIGNING_SECRET = "folio-hardcoded-admin-session-v1-7c1a4c9e";
+function requiredEnv(name: string) {
+  const value = process.env[name]?.trim() ?? "";
+  if (!value) {
+    throw new Error(
+      `${name} must be set. This leftover import does not include an administrator account or a signing secret.`,
+    );
+  }
+  return value;
+}
+
+function adminEmail() {
+  return requiredEnv("ADMIN_EMAIL").toLowerCase();
+}
+
+function adminPassword() {
+  return requiredEnv("ADMIN_PASSWORD");
+}
+
+function adminSessionSecret() {
+  const secret = requiredEnv("ADMIN_SESSION_SECRET");
+  if (secret.length < 32) {
+    throw new Error("ADMIN_SESSION_SECRET must be at least 32 characters.");
+  }
+  return secret;
+}
 
 function bytesToHex(bytes: Uint8Array) {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -19,7 +39,7 @@ async function sign(value: string) {
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
-    encoder.encode(SESSION_SIGNING_SECRET),
+    encoder.encode(adminSessionSecret()),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
@@ -38,12 +58,13 @@ function constantTimeEqual(left: string, right: string) {
 }
 
 export async function createHardcodedAdminSession(email: string, password: string) {
-  const validEmail = constantTimeEqual(email.trim().toLowerCase(), ADMIN_EMAIL);
-  const validPassword = constantTimeEqual(password, ADMIN_PASSWORD);
+  const configuredEmail = adminEmail();
+  const validEmail = constantTimeEqual(email.trim().toLowerCase(), configuredEmail);
+  const validPassword = constantTimeEqual(password, adminPassword());
   if (!validEmail || !validPassword) return false;
 
   const expiresAt = Math.floor(Date.now() / 1000) + SESSION_DURATION_SECONDS;
-  const payload = `${ADMIN_EMAIL}:${expiresAt}`;
+  const payload = `${configuredEmail}:${expiresAt}`;
   const signature = await sign(payload);
   setCookie(ADMIN_COOKIE, `${expiresAt}.${signature}`, {
     httpOnly: true,
@@ -67,7 +88,15 @@ export async function hasHardcodedAdminSession() {
     return false;
   }
 
-  const expectedSignature = await sign(`${ADMIN_EMAIL}:${expiresAt}`);
+  let configuredEmail: string;
+  try {
+    configuredEmail = adminEmail();
+    adminSessionSecret();
+  } catch {
+    deleteCookie(ADMIN_COOKIE, { path: "/" });
+    return false;
+  }
+  const expectedSignature = await sign(`${configuredEmail}:${expiresAt}`);
   return constantTimeEqual(receivedSignature, expectedSignature);
 }
 

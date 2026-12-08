@@ -22,7 +22,7 @@ Required variables:
 - `GITHUB_CLIENT_ID`
 - `GITHUB_CLIENT_SECRET`
 - `GEMINI_API_KEY` (Required for resume parsing)
-- `ENABLE_DEV_ADMIN` (Optional, set to `true` to enable admin@folio.com development login in production)
+- `ADMIN_PASSWORD_HASH` (Optional scrypt hash; when set, it is used instead of `ADMIN_PASSWORD`)
 
 ### Frontend (`D:\portfolio-builder\.env.local`)
 Required variables:
@@ -53,16 +53,9 @@ Folio allows users to upload a PDF or DOCX file to extract their experience and 
 - If the key is missing or the API fails, a local fallback parser is used.
 
 ## Choosing MongoDB instead of PostgreSQL
-MongoDB is supported by the API as an alternative store. It uses the same Google sessions, portfolios, admin statistics, public portfolio routes, and resume flow. Set `DATABASE_PROVIDER=mongo`; do not set it to `mongo` until the MongoDB URI is reachable. Existing PostgreSQL rows are not copied automatically—export/import them before switching production traffic.
+MongoDB is the production store. It uses the same Google sessions, portfolios, admin statistics, public portfolio routes, and resume flow. Set `DATABASE_PROVIDER=mongo` and set `MONGODB_URI` to the Atlas connection string for cluster `folio-production-v2`. The database name is `folio` (`MONGODB_DATABASE`). The API reads that URI only from the environment and exits if it is missing. Do not commit the URI.
 
-For a local MongoDB instance:
-```env
-DATABASE_PROVIDER=mongo
-MONGODB_URI=mongodb://127.0.0.1:27017
-MONGODB_DATABASE=folio
-```
-
-For Atlas, use the `mongodb+srv://...` URI supplied by Atlas. Keep `DATABASE_URL` available while you migrate back or run PostgreSQL-based tooling.
+The move to `folio-production-v2` starts empty. Portfolios that exist only on the previous cluster are not copied, and that loss is accepted.
 
 ## Dark Mode
 The frontend includes a full Light/Dark/System theme implementation.
@@ -70,12 +63,7 @@ The frontend includes a full Light/Dark/System theme implementation.
 - To style custom components, use the CSS variables defined in `src/app/globals.css` (e.g. `bg-background`, `text-foreground`, `bg-surface`, `border-border`).
 
 ## Admin Access
-The frontend includes a full admin dashboard located at `/admin/login`.
-**⚠️ WARNING**: A development admin login fallback is configured. If `ADMIN_PASSWORD` is left empty in the backend environment, or if running in development mode, you can log in as an administrator using:
-- **Email**: `admin@folio.com`
-- **Password**: `Admin@123`
-
-This fallback is disabled in production unless you explicitly set `ENABLE_DEV_ADMIN=true`. You should always set a strong `ADMIN_PASSWORD` in production.
+The frontend includes an admin dashboard at `/admin/login`. The API accepts only `ADMIN_USERNAME` plus either `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH` from the environment. There is no built-in administrator. If those variables are unset, login returns 503 in every environment, including development.
 
 ## Troubleshooting
 - **Cannot Sign In / Invalid State Error**: Ensure both frontend and backend are running and that `API_URL` in frontend `.env.local` points correctly to the backend. Also, ensure you are accessing the frontend via `http://localhost:3000` exactly (not `127.0.0.1`).

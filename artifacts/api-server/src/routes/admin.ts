@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Request, type RequestHandler } from "express";
-import { timingSafeEqual } from "node:crypto";
+import { scryptSync, timingSafeEqual } from "node:crypto";
 import {
   AdminLoginBody,
   AdminLoginResponse,
@@ -11,40 +11,60 @@ import { count, eq, sum, desc } from "drizzle-orm";
 import { authConfig, sameOrigin } from "../lib/auth";
 
 const router: IRouter = Router();
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME;
 const ADMIN_COOKIE = "folio_admin_session";
+const MISSING_ADMIN_CREDENTIALS =
+  "Admin credentials are not configured. Set ADMIN_USERNAME and either ADMIN_PASSWORD or ADMIN_PASSWORD_HASH. There is no built-in administrator.";
+
+function safeEqual(candidate: string, configured: string) {
+  const candidateBuffer = Buffer.from(candidate);
+  const configuredBuffer = Buffer.from(configured);
+  if (candidateBuffer.length !== configuredBuffer.length) return false;
+  return timingSafeEqual(candidateBuffer, configuredBuffer);
+}
+
+function adminUsername() {
+  return process.env.ADMIN_USERNAME ?? "";
+}
+
+function adminPasswordHash() {
+  return process.env.ADMIN_PASSWORD_HASH?.trim() ?? "";
+}
+
+function credentialsConfigured() {
+  return Boolean(adminUsername() && (process.env.ADMIN_PASSWORD || adminPasswordHash()));
+}
+
+function verifyPasswordHash(candidate: string, encoded: string) {
+  const parts = encoded.split("$");
+  if (parts.length !== 3 || parts[0] !== "scrypt" || !/^[0-9a-f]+$/i.test(parts[1]!) || !/^[0-9a-f]+$/i.test(parts[2]!)) {
+    throw new Error("ADMIN_PASSWORD_HASH must look like scrypt$<saltHex>$<hashHex>.");
+  }
+  const salt = Buffer.from(parts[1]!, "hex");
+  const expected = Buffer.from(parts[2]!, "hex");
+  if (salt.length < 8 || salt.length > 64 || expected.length < 16 || expected.length > 64) {
+    throw new Error("ADMIN_PASSWORD_HASH salt or hash length is invalid.");
+  }
+  const actual = scryptSync(candidate, salt, expected.length);
+  return timingSafeEqual(actual, expected);
+}
 
 function isValidPassword(candidate: string) {
+  const hash = adminPasswordHash();
+  if (hash) return verifyPasswordHash(candidate, hash);
   const configured = process.env.ADMIN_PASSWORD;
-  if (configured) {
-    const candidateBuffer = Buffer.from(candidate);
-    const configuredBuffer = Buffer.from(configured);
-    if (candidateBuffer.length === configuredBuffer.length && timingSafeEqual(candidateBuffer, configuredBuffer)) {
-      return true;
-    }
-  }
-
-  const devEnabled = process.env.NODE_ENV !== "production" || process.env.ENABLE_DEV_ADMIN === "true";
-  if (devEnabled && candidate === "Admin@123") {
-    return true;
-  }
-
-  return false;
+  if (!configured) return false;
+  return safeEqual(candidate, configured);
 }
 
 function isValidUsername(candidate: string) {
-  if (ADMIN_USERNAME && candidate === ADMIN_USERNAME) return true;
-  const devEnabled = process.env.NODE_ENV !== "production" || process.env.ENABLE_DEV_ADMIN === "true";
-  if (devEnabled && candidate === "admin@folio.com") return true;
-  return false;
+  const configured = adminUsername();
+  if (!configured) return false;
+  return safeEqual(candidate, configured);
 }
-
 
 export function isAdmin(req: Request) {
   const session = req.signedCookies?.[ADMIN_COOKIE];
-  const devEnabled = process.env.NODE_ENV !== "production" || process.env.ENABLE_DEV_ADMIN === "true";
-  const hasCredentials = Boolean(process.env.ADMIN_PASSWORD) || devEnabled;
-  return Boolean(authConfig.sessionSecret && hasCredentials && session && typeof session === "object" && session.role === "admin" && Number.isFinite(session.expiresAt) && session.expiresAt > Date.now());
+  return Boolean(authConfig.sessionSecret && credentialsConfigured() && session && typeof session === "object" && session.role === "admin" && Number.isFinite(session.expiresAt) && session.expiresAt > Date.now());
 }
 export const requireAdmin: RequestHandler = (req, res, next) => {
   if (isAdmin(req)) return next();
@@ -68,10 +88,17 @@ router.post("/admin/login", sameOrigin, (req, res) => {
   const parsed = AdminLoginBody.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ message: "Username and password are required" });
 
-  const devEnabled = process.env.NODE_ENV !== "production" || process.env.ENABLE_DEV_ADMIN === "true";
-  if (!process.env.ADMIN_PASSWORD && !devEnabled) return res.status(503).json({ message: "Admin credentials are not configured" });
+  if (!credentialsConfigured()) return res.status(503).json({ message: MISSING_ADMIN_CREDENTIALS });
 
-  if (!isValidUsername(parsed.data.username) || !isValidPassword(parsed.data.password)) {
+  let passwordMatches = false;
+  try {
+    passwordMatches = isValidPassword(parsed.data.password);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Admin password hash is invalid.";
+    return res.status(503).json({ message });
+  }
+
+  if (!isValidUsername(parsed.data.username) || !passwordMatches) {
     attempt.count += 1;
     attempts.set(key, attempt);
     return res.status(401).json({ message: "Invalid admin credentials" });

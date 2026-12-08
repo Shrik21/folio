@@ -1,7 +1,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "./schema";
-export { isMongoDatabase, mongoStore } from "./mongo";
+export { isMongoDatabase, mongoStore, requireMongoUri } from "./mongo";
 export type { MongoPortfolio, MongoUser } from "./mongo";
 
 const { Pool } = pg;

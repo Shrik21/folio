@@ -1,3 +1,9 @@
+# Isolated leftover import
+
+`folio-project-import` is a leftover Lovable/TanStack copy. It is not part of the pnpm workspace, and Vercel and Render do not deploy it. Production Folio is `artifacts/portfolio-builder` and `artifacts/api-server`, with MongoDB on Atlas cluster `folio-production-v2` (database `folio`) via `MONGODB_URI`.
+
+Administrator email, password, and `ADMIN_SESSION_SECRET`, plus `LOCAL_SESSION_SECRET`, come only from the environment. This copy does not contain a built-in account or signing secret.
+
 # Welcome to your Lovable project
 
 For complete installation, Supabase, AI, administrator, testing, and deployment instructions, read [END_TO_END_GUIDE.md](./END_TO_END_GUIDE.md).
