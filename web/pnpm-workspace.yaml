@@ -1,5 +1,4 @@
-# Keeps this app a workspace root so pnpm does not walk up to the
-# repository workspace. "." is the only member; without it, pnpm 12
-# treats a settings-only file as an empty workspace.
+# Workspace root for this directory. Without this file, pnpm walks up
+# to the repository workspace, which does not include web/.
 packages:
   - "."
