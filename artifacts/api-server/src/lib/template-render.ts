@@ -1,4 +1,5 @@
 import { decodeMarkup, normalizeBundlePath } from "./template-bundle";
+import { neutralizeActiveContent } from "./template-markup";
 import { parse, type DefaultTreeAdapterTypes } from "parse5";
 
 /*
@@ -336,7 +337,7 @@ function dataUri(path: string, files: Files) {
   const extension = path.slice(path.lastIndexOf(".") + 1).toLowerCase();
   const mime = MIME[extension];
   if (!data || !mime) return null;
-  if (extension === "svg") data = Buffer.from(neutralizeActiveContent(decodeMarkup(data)));
+  if (extension === "svg") data = Buffer.from(neutralizeActiveContent(decodeMarkup(data), "svg"));
   return `data:${mime};base64,${data.toString("base64")}`;
 }
 
@@ -352,7 +353,7 @@ function processCss(css: string, baseDir: string, files: Files, depth = 0): stri
   return out.replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/gi, (match, _quote, ref: string) => {
     const path = resolveRef(ref, baseDir);
     const uri = path && dataUri(path, files);
-    return uri ? `url("${uri}")` : match;
+    return uri ? `url(${uri})` : match;
   });
 }
 
@@ -420,43 +421,6 @@ function inlineAssets(html: string, files: Files, entryDir: string) {
   return out;
 }
 
-/** Removes scripts, frames, event handlers, javascript: URLs and meta refresh. */
-export function neutralizeActiveContent(html: string) {
-  let out = html;
-  for (const tag of ["script", "iframe", "object", "embed"]) {
-    const paired = new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}\\s*>`, "gi");
-    const open = new RegExp(`<${tag}\\b[^>]*\\/?>`, "gi");
-    for (let pass = 0; pass < 4; pass++) {
-      const next = out.replace(paired, "").replace(open, "");
-      if (next === out) break;
-      out = next;
-    }
-  }
-  out = out.replace(/<meta\b[^>]*>/gi, (tag) => (/http-equiv\s*=\s*["']?\s*refresh\b/i.test(tag) ? "" : tag));
-  out = out.replace(/<link\b[^>]*>/gi, (tag) => (/\bas\s*=\s*["']?script\b/i.test(tag) ? "" : tag));
-  out = out.replace(/(?:^|[\s])on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
-  out = out.replace(/url\(\s*(["']?)\s*javascript:[^)"']*\1\s*\)/gi, 'url("")');
-  out = out.replace(TAG, (match, tag: string, attrs: string, slash: string) => {
-    const next = rewriteAttributes(attrs, ["href", "src", "action", "formaction", "xlink:href", "poster", "data"], (_name, value) =>
-      /^\s*javascript\s*:/i.test(value) ? "#" : value,
-    );
-    return `<${tag}${next}${slash}>`;
-  });
-  return out;
-}
-
-/** External links open in a new tab without any script in the frame. */
-function openExternalLinks(html: string) {
-  return html.replace(/<a\b([^>]*)>/gi, (match, attrs: string) => {
-    const href = (getAttribute(attrs, "href") || "").trim();
-    if (!/^https?:/i.test(href)) return match;
-    let next = attrs;
-    if (!/\btarget\s*=/i.test(next)) next += ' target="_blank"';
-    if (!/\brel\s*=/i.test(next)) next += ' rel="noopener noreferrer"';
-    return `<a${next}>`;
-  });
-}
-
 /* ---------- injected into every document --------------------------------------- */
 
 function injectHead(html: string, injection: string) {
@@ -481,11 +445,11 @@ export function renderBundleHtml(files: Files, entry: string, data: RenderData) 
   const original = decodeMarkup(source);
   validatePlaceholderContexts(original);
   const filled = renderMustache(original, data);
-  const inlined = openExternalLinks(neutralizeActiveContent(inlineAssets(filled, files, dirnameOf(entry))));
+  const inlined = neutralizeActiveContent(inlineAssets(filled, files, dirnameOf(entry)));
   const viewport = /name\s*=\s*["']viewport["']/i.test(inlined) ? "" : '<meta name="viewport" content="width=device-width, initial-scale=1">\n';
   const html = injectHead(
     inlined,
-    `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">\n${viewport}`,
+    `<meta http-equiv="Content-Security-Policy" content="${CSP}">\n<meta charset="utf-8">\n${viewport}`,
   );
   if (html.length > 8 * 1024 * 1024) throw new TemplateRenderError("The finished page is too large. Optimise images and fonts.");
   return html;

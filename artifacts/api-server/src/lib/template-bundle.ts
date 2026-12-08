@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { activeContentInCss, activeContentProblems } from "./template-markup";
 import { ZipError, readZip } from "./zip-reader";
 import { TEMPLATE_CATEGORIES, TEMPLATE_GROUPS, groupsForCategory, type TemplateCategoryName, type TemplateGroupName } from "./template-constants";
 
@@ -171,36 +172,6 @@ export function decodeMarkup(data: Buffer) {
   return data.toString("utf8");
 }
 
-function flattenMarkup(text: string) {
-  const decoded = text
-    .replace(/&#x([0-9a-f]+);?/gi, (raw, hex: string) => {
-      const code = Number.parseInt(hex, 16);
-      return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : raw;
-    })
-    .replace(/&#(\d+);?/g, (raw, dec: string) => {
-      const code = Number(dec);
-      return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : raw;
-    });
-  return decoded.replaceAll("\u0000", "");
-}
-
-/** Plain-language problems in HTML or SVG. Empty when the file is inert. */
-export function activeContentProblems(text: string, kind: "html" | "svg") {
-  const flat = flattenMarkup(text);
-  const problems: string[] = [];
-  if (/<\s*\/?\s*script\b/i.test(flat)) problems.push("a <script> tag");
-  const handlers = [...flat.matchAll(/(?:^|[\s<])(on[a-z]+)\s*=/gi)].map((match) => match[1].toLowerCase());
-  if (handlers.length) problems.push(`an inline event handler (${[...new Set(handlers)].slice(0, 3).join(", ")})`);
-  if (/javascript\s*:/i.test(flat)) problems.push("a javascript: URL");
-  const frames = [...flat.matchAll(/<\s*(iframe|object|embed)\b/gi)].map((match) => match[1].toLowerCase());
-  if (frames.length) problems.push(`a <${[...new Set(frames)].join(">, <")}> tag`);
-  if (/<\s*foreignObject\b/i.test(flat)) problems.push("a <foreignObject> tag");
-  if (kind === "html" && [...flat.matchAll(/<\s*meta\b[^>]*>/gi)].some((match) => /http-equiv\s*=\s*["']?\s*refresh\b/i.test(match[0]))) {
-    problems.push("a meta refresh");
-  }
-  return problems;
-}
-
 /** PE, ELF, Mach-O, Java class, and shell scripts, even when the extension is disguised. */
 function looksExecutable(data: Buffer) {
   if (data.length >= 2 && data[0] === 0x4d && data[1] === 0x5a) return true;
@@ -245,7 +216,7 @@ export function parseBundleZip(zip: Buffer): ParsedBundle {
     if (relative.split("/").some((segment) => segment.startsWith("."))) continue; // hidden files
     const extension = extensionOf(relative);
     const markupKind = extension === "svg" ? "svg" : extension === "html" || extension === "htm" ? "html" : null;
-    const markup = markupKind ? activeContentProblems(decodeMarkup(entry.data), markupKind) : [];
+    const markup = markupKind ? activeContentProblems(decodeMarkup(entry.data), markupKind) : extension === "css" ? activeContentInCss(decodeMarkup(entry.data)) : [];
     if (SCRIPT_OR_EXECUTABLE.has(extension) || looksExecutable(entry.data) || markup.length) {
       scripts.push(relative);
       for (const problem of markup) scriptIssues.push(`“${relative}” contains ${problem}.`);

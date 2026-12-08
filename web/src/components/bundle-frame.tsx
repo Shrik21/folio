@@ -10,11 +10,10 @@ import type { PortfolioContent } from "@/lib/types";
  *
  * Scripts do not run: there is no `allow-scripts` and no `allow-same-origin`.
  * The document's Content-Security-Policy is `script-src 'none'`. Mail and phone
- * links still open, and http(s) links are marked to open in a new tab by the
- * renderer, which is why popups are allowed. The frame cannot reach Folio's
- * cookies, pages, or API.
+ * links still open. http(s) links are marked to open in a new tab; that tab stays
+ * sandboxed. The frame cannot reach Folio's cookies, pages, or API.
  */
-const SANDBOX = "allow-popups allow-popups-to-escape-sandbox allow-top-navigation-to-custom-protocols";
+const SANDBOX = "allow-popups allow-top-navigation-to-custom-protocols";
 
 // Rendered documents by template + content, so previews don't refetch.
 const rendered = new Map<string, string>();
