@@ -41,7 +41,9 @@ test("resume file validation", () => {
   const pdf = new File(["x"], "cv.pdf", { type: "application/pdf" });
   assert.equal(validateResumeFile(pdf), "");
   const txt = new File(["x"], "cv.txt", { type: "text/plain" });
-  assert.match(validateResumeFile(txt), /PDF or DOCX/);
+  assert.match(validateResumeFile(txt), /PDF, DOC, or DOCX/);
+  const doc = new File(["x"], "cv.doc", { type: "application/msword" });
+  assert.equal(validateResumeFile(doc), "");
 });
 
 test("portfolio mapping per template", () => {

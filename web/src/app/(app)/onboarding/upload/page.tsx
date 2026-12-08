@@ -95,7 +95,7 @@ export default function UploadPage() {
               select(event.dataTransfer.files?.[0]);
             }}
           >
-            <input ref={input} id="resume-file" className="sr-only" type="file" accept=".pdf,.docx" onChange={(event) => select(event.target.files?.[0])} disabled={busy} />
+            <input ref={input} id="resume-file" className="sr-only" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(event) => select(event.target.files?.[0])} disabled={busy} />
             {busy ? (
               <span className="flex w-full max-w-xs flex-col items-center gap-4" role="status">
                 <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-accent text-background">
@@ -128,7 +128,7 @@ export default function UploadPage() {
                 <span className="text-sm text-muted">
                   or <span className="font-medium text-accent underline underline-offset-2">browse your files</span>
                 </span>
-                <span className="text-xs text-muted">PDF or DOCX, up to 10 MB</span>
+                <span className="text-xs text-muted">PDF, DOC, or DOCX, up to 10 MB</span>
               </span>
             )}
           </label>

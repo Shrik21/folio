@@ -21,7 +21,7 @@ export function hasIntroErrors(errors: IntroErrors) {
 }
 
 export function validateResumeFile(file: File) {
-  if (!/\.(pdf|docx)$/i.test(file.name)) return "Choose a PDF or DOCX file.";
+  if (!/\.(pdf|docx?)$/i.test(file.name)) return "Choose a PDF, DOC, or DOCX file.";
   if (file.size === 0) return "This file is empty. Choose another resume.";
   if (file.size > 10 * 1024 * 1024) return "This resume is larger than 10 MB.";
   return "";

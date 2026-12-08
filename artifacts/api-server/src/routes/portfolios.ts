@@ -368,17 +368,23 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 
 
 router.post("/resume/parse", upload.single("file"), async (req, res): Promise<void> => {
   if (!req.file) {
-    res.status(400).json({ error: "Upload a PDF or DOCX resume." });
+    res.status(400).json({ error: "Upload a PDF, DOC, or DOCX resume." });
     return;
   }
 
-  if (!["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(req.file.mimetype)) {
-    res.status(400).json({ error: "Upload a PDF or DOCX resume." });
+  const fileName = req.file.originalname.toLowerCase();
+  const mime = req.file.mimetype;
+  const isPdf = mime === "application/pdf" || fileName.endsWith(".pdf");
+  const isDocx = mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || fileName.endsWith(".docx");
+  const isDoc = mime === "application/msword" || (fileName.endsWith(".doc") && !fileName.endsWith(".docx"));
+  if (!isPdf && !isDocx && !isDoc) {
+    res.status(400).json({ error: "Upload a PDF, DOC, or DOCX resume." });
     return;
   }
+  const extractMime = isPdf ? "application/pdf" : isDocx ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/msword";
 
   try {
-    const text = await extractText(req.file.buffer, req.file.mimetype);
+    const text = await extractText(req.file.buffer, extractMime);
 
     let result;
     if (process.env.GEMINI_API_KEY) {
@@ -402,7 +408,7 @@ router.post("/resume/parse", upload.single("file"), async (req, res): Promise<vo
     };
     res.json(ParseResumeResponse.parse(extraction));
   } catch (error: any) {
-    if (error.message === "The resume appears to be empty." || error.message === "Upload a PDF or DOCX resume.") {
+    if (error instanceof Error && (error.message === "The resume appears to be empty." || error.message.startsWith("Upload a PDF") || error.message.startsWith("This .doc file"))) {
       res.status(400).json({ error: error.message });
       return;
     }
