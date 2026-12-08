@@ -1,0 +1,5 @@
+.env*
+design-reviews/
+scripts/
+*.md
+migrate-*.mjs

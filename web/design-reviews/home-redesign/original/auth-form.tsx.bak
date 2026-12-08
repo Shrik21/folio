@@ -1,0 +1,134 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { api, safeReturnTo } from "@/lib/api";
+import { startSignIn, useAuth } from "@/lib/auth-client";
+
+const errors: Record<string, string> = {
+  cancelled: "Sign-in was cancelled.",
+  invalid_state: "Your sign-in link expired. Start again.",
+  provider_unavailable: "This sign-in option is not available yet.",
+  authentication_failed: "We could not complete sign-in. Please try again.",
+};
+
+type ProviderState = "loading" | "loaded" | "failed";
+
+export function AuthForm({ signup = false }: { signup?: boolean }) {
+  const auth = useAuth();
+  const params = useSearchParams();
+  const returnTo = safeReturnTo(params.get("returnTo"), signup ? "/onboarding" : "/dashboard");
+  const callbackError = params.get("error") ? errors[params.get("error") || ""] || errors.authentication_failed : null;
+  const [providers, setProviders] = useState<{ id: "google" | "github"; available: boolean }[]>([]);
+  const [providerState, setProviderState] = useState<ProviderState>("loading");
+  const [loadError, setLoadError] = useState("");
+  const [starting, setStarting] = useState<string | null>(null);
+
+  const loadProviders = () => {
+    setProviderState("loading");
+    setLoadError("");
+    api.providers()
+      .then((result) => {
+        setProviders(result.providers);
+        setProviderState("loaded");
+      })
+      .catch(() => {
+        setLoadError("Sign-in options could not be loaded.");
+        setProviderState("failed");
+      });
+  };
+
+  useEffect(() => {
+    loadProviders();
+  }, []);
+
+  if (auth.status === "loading") {
+    return <p role="status" className="text-muted">Checking your session…</p>;
+  }
+  if (auth.status === "authenticated") {
+    return (
+      <div>
+        <h1 className="text-3xl font-semibold text-foreground">You&apos;re signed in.</h1>
+        <p className="mt-3 text-muted">Welcome, {auth.user?.name}.</p>
+        <Link href={returnTo} className="mt-6 inline-flex min-h-11 items-center rounded-md bg-foreground px-4 text-sm font-medium text-background">
+          Continue
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <h1 className="text-3xl font-semibold text-foreground">{signup ? "Your work deserves a home." : "Welcome back."}</h1>
+      <p className="mt-3 text-muted">
+        {signup ? "Create an account with Google or GitHub. There is no password signup." : "Sign in to edit and publish your portfolio."}
+      </p>
+      {callbackError ? <p className="mt-4 rounded-md bg-error-bg p-3 text-sm text-error-text" role="alert">{callbackError}</p> : null}
+      {loadError ? (
+        <div className="mt-4 rounded-md bg-error-bg p-3 text-sm text-error-text" role="alert">
+          <p>{loadError}</p>
+          <button
+            type="button"
+            onClick={loadProviders}
+            className="mt-2 font-semibold underline underline-offset-2 hover:text-foreground"
+          >
+            Retry
+          </button>
+        </div>
+      ) : null}
+      <div className="mt-6 grid gap-3">
+        {(["google", "github"] as const).map((id) => {
+          const provider = providers.find((item) => item.id === id);
+          const isLoading = providerState === "loading";
+          const unavailable = providerState === "loaded" && !provider?.available;
+          const disabled = isLoading || unavailable || Boolean(starting);
+          return (
+            <button
+              key={id}
+              type="button"
+              disabled={disabled}
+              aria-busy={starting === id}
+              aria-label={
+                starting === id
+                  ? `Redirecting to ${id === "google" ? "Google" : "GitHub"}…`
+                  : unavailable
+                    ? `${id === "google" ? "Google" : "GitHub"} — Coming soon`
+                    : `Continue with ${id === "google" ? "Google" : "GitHub"}`
+              }
+              onClick={() => {
+                if (disabled) return;
+                setStarting(id);
+                startSignIn(id, returnTo);
+              }}
+              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-surface text-sm font-semibold text-foreground transition-colors hover:bg-surface-raised disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? (
+                <span className="flex items-center gap-2 text-muted">
+                  <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-border border-t-accent" />
+                  Loading…
+                </span>
+              ) : starting === id ? (
+                <span className="flex items-center gap-2" role="status">
+                  <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-border border-t-accent" />
+                  Redirecting to {id === "google" ? "Google" : "GitHub"}…
+                </span>
+              ) : (
+                <>
+                  Continue with {id === "google" ? "Google" : "GitHub"}
+                  {unavailable ? <span className="ml-2 rounded-full bg-accent-muted px-2 py-0.5 text-xs text-muted">Coming soon</span> : null}
+                </>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-6 text-sm text-muted">
+        {signup ? "Already have an account?" : "New to Folio?"}{" "}
+        <Link className="font-semibold text-accent" href={`${signup ? "/login" : "/signup"}?returnTo=${encodeURIComponent(returnTo)}`}>
+          {signup ? "Sign in" : "Create an account"}
+        </Link>
+      </p>
+    </div>
+  );
+}

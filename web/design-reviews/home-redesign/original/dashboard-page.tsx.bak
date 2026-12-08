@@ -1,0 +1,42 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import { ApiError } from "@/lib/api-error";
+import type { Portfolio } from "@/lib/types";
+
+export default function DashboardHome() {
+  const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    api.currentPortfolio()
+      .then(setPortfolio)
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 404) setPortfolio(null);
+        else setError("Your workspace could not load.");
+      })
+      .finally(() => setLoading(false));
+  }, []);
+  if (loading) return <p role="status">Opening your workspace…</p>;
+  if (error) return <p role="alert">{error}</p>;
+  if (!portfolio) {
+    return (
+      <div>
+        <h1 className="text-2xl font-semibold">A place for the work you’re proud of.</h1>
+        <Link href="/onboarding/upload" className="mt-6 inline-flex min-h-11 items-center rounded-md bg-foreground px-4 text-sm font-medium text-background">Create your portfolio</Link>
+      </div>
+    );
+  }
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold">Welcome back, {portfolio.content.personalInfo.name.split(" ")[0] || "there"}.</h1>
+      <p className="mt-2 text-muted">Status: {portfolio.status === "published" ? "Published" : "Draft"} · Views: {portfolio.views}</p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link href="/dashboard/content" className="inline-flex min-h-11 items-center rounded-md bg-foreground px-4 text-sm font-medium text-background">Edit content</Link>
+        <Link href="/dashboard/portfolio" className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-medium">Manage site</Link>
+      </div>
+    </div>
+  );
+}

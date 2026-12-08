@@ -1,0 +1,179 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Upload, FileText, Loader2, AlertCircle, Sparkles } from "lucide-react";
+import { OnboardingShell } from "@/components/onboarding-shell";
+import { saveDraft } from "@/lib/onboarding-draft";
+import { blankContent } from "@/lib/types";
+import { validateResumeFile } from "@/lib/validation";
+
+type Phase = "idle" | "uploading" | "processing" | "done" | "error";
+
+export default function UploadPage() {
+  const router = useRouter();
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState("");
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [dragOver, setDragOver] = useState(false);
+
+  const select = (next?: File) => {
+    setError("");
+    setPhase("idle");
+    if (!next) return;
+    const message = validateResumeFile(next);
+    if (message) {
+      setFile(null);
+      setError(message);
+      return;
+    }
+    setFile(next);
+  };
+
+  const continueWithFile = async () => {
+    if (!file) return;
+    setPhase("uploading");
+    setError("");
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      setPhase("processing");
+
+      const response = await fetch("/api/resume/parse", {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error || body?.message || "Upload failed.");
+      }
+
+      const result: { fileName: string; extracted: ReturnType<typeof blankContent>; warnings: string[] } =
+        await response.json();
+
+      setPhase("done");
+
+      saveDraft({
+        fileName: result.fileName,
+        content: result.extracted || blankContent(),
+        warnings: result.warnings?.length
+          ? result.warnings
+          : ["Review every field before publishing."],
+      });
+      router.push("/onboarding/details");
+    } catch (err) {
+      setPhase("error");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "We could not process this file. Try again or enter details manually."
+      );
+    }
+  };
+
+  const busy = phase === "uploading" || phase === "processing";
+
+  return (
+    <OnboardingShell title="Let's start with your story." eyebrow="Bring a PDF or DOCX, or continue without a file.">
+      <label
+        htmlFor="resume-file"
+        className={`grid min-h-48 cursor-pointer place-items-center rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${
+          dragOver
+            ? "border-accent bg-accent-muted"
+            : file
+              ? "border-accent bg-accent-muted/50"
+              : "border-border bg-surface"
+        } ${busy ? "pointer-events-none opacity-60" : ""}`}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragOver(false);
+          select(e.dataTransfer.files?.[0]);
+        }}
+      >
+        <input
+          id="resume-file"
+          className="sr-only"
+          type="file"
+          accept=".pdf,.docx"
+          onChange={(event) => select(event.target.files?.[0])}
+          disabled={busy}
+        />
+        {file ? (
+          <span className="flex flex-col items-center gap-2">
+            <FileText className="h-8 w-8 text-accent" />
+            <span className="font-medium text-foreground">{file.name}</span>
+            <span className="text-sm text-muted">{(file.size / 1024 / 1024).toFixed(1)} MB</span>
+          </span>
+        ) : (
+          <span className="flex flex-col items-center gap-2">
+            <Upload className="h-8 w-8 text-muted" />
+            <span className="text-foreground">Drop your resume here or browse files</span>
+            <span className="text-sm text-muted">PDF or DOCX, up to 10 MB</span>
+          </span>
+        )}
+      </label>
+
+      {/* Processing state */}
+      {phase === "processing" && (
+        <div className="mt-4 flex items-center gap-3 rounded-lg bg-accent-muted p-4" role="status">
+          <Sparkles className="h-5 w-5 animate-pulse text-accent" />
+          <div>
+            <p className="text-sm font-medium text-foreground">AI is reading your resume…</p>
+            <p className="text-xs text-muted">Extracting your experience, skills, and projects.</p>
+          </div>
+        </div>
+      )}
+
+      {phase === "uploading" && (
+        <div className="mt-4 flex items-center gap-3 rounded-lg bg-surface-raised p-4" role="status">
+          <Loader2 className="h-5 w-5 animate-spin text-accent" />
+          <p className="text-sm text-muted">Uploading your file…</p>
+        </div>
+      )}
+
+      {error ? (
+        <div className="mt-3 flex items-start gap-2 rounded-lg bg-error-bg p-3" role="alert" id="resume-error">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error-text" />
+          <p className="text-sm text-error-text">{error}</p>
+        </div>
+      ) : null}
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <button
+          type="button"
+          disabled={!file || busy}
+          onClick={() => void continueWithFile()}
+          className="inline-flex min-h-11 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {busy ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              {phase === "processing" ? "Processing…" : "Uploading…"}
+            </>
+          ) : (
+            "Continue"
+          )}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-medium text-foreground disabled:opacity-50"
+          onClick={() => {
+            saveDraft({ content: blankContent(), warnings: [] });
+            router.push("/onboarding/details");
+          }}
+        >
+          Start without a resume
+        </button>
+      </div>
+    </OnboardingShell>
+  );
+}

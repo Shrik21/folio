@@ -1,0 +1,88 @@
+/* ================================================================
+   Portfolio template theme utilities. Each template root sets the
+   --t-* variables from its palette (lib/template-catalog.ts); layouts
+   use these classes so one layout can wear several palettes.
+   ================================================================ */
+
+/* In the components layer so Tailwind utilities (rounded-full, hover:*) can override. */
+@layer components {
+
+.t-display { font-family: var(--t-display); }
+.t-body { font-family: var(--t-body); }
+.t-mono { font-family: var(--t-mono); }
+
+.t-text { color: var(--t-text); }
+.t-muted { color: var(--t-muted); }
+.t-accent { color: var(--t-accent-text); }
+.t-highlight { color: var(--t-highlight); }
+
+.t-bg { background-color: var(--t-bg); }
+.t-surface { background-color: var(--t-surface); }
+.t-surface-alt { background-color: var(--t-surface-alt); }
+.t-fill { background-color: var(--t-accent); color: var(--t-on-accent); }
+.t-fill-strong { background-color: var(--t-accent-text); color: #ffffff; }
+.t-ink { background-color: var(--t-ink); color: var(--t-on-ink); }
+
+.t-border { border-color: var(--t-border); }
+.t-radius { border-radius: var(--t-radius); }
+.t-radius-sm { border-radius: calc(var(--t-radius) * 0.6); }
+
+.t-link { color: var(--t-accent-text); text-underline-offset: 4px; }
+.t-link:hover { text-decoration: underline; }
+
+.t-chip {
+  border: 1px solid var(--t-border);
+  background-color: var(--t-surface);
+  color: var(--t-text);
+  border-radius: 999px;
+}
+
+.t-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: calc(var(--t-radius) * 0.75);
+  background-color: var(--t-accent);
+  color: var(--t-on-accent);
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+.t-button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+
+.t-button-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: calc(var(--t-radius) * 0.75);
+  border: 1px solid var(--t-border);
+  color: var(--t-text);
+  font-weight: 500;
+  font-size: 0.875rem;
+  transition: border-color 150ms ease;
+}
+.t-button-ghost:hover { border-color: var(--t-accent); }
+
+/* Generated project cover art: no images needed, varies by index. */
+.t-cover {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at var(--cx, 25%) var(--cy, 30%), color-mix(in oklab, var(--t-highlight) 85%, transparent) 0, transparent 55%),
+    radial-gradient(circle at calc(100% - var(--cx, 25%)) 90%, color-mix(in oklab, var(--t-accent) 70%, transparent) 0, transparent 60%),
+    linear-gradient(var(--angle, 135deg), var(--t-surface-alt), color-mix(in oklab, var(--t-accent) 35%, var(--t-surface-alt)));
+}
+
+.t-gradient-text {
+  background-image: linear-gradient(100deg, var(--t-accent), var(--t-highlight));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.t-small-caps { font-variant: small-caps; letter-spacing: 0.06em; }
+}

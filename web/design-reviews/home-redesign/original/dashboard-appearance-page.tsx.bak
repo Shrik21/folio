@@ -1,0 +1,20 @@
+"use client";
+
+import { PortfolioRenderer } from "@/components/portfolio-renderer";
+import { useCurrentPortfolio } from "@/lib/use-portfolio";
+
+export default function AppearancePage() {
+  const { portfolio, loading, error } = useCurrentPortfolio();
+  if (loading) return <p role="status">Loading…</p>;
+  if (error) return <p role="alert">{error}</p>;
+  if (!portfolio) return <p>Create a portfolio first.</p>;
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold">Appearance</h1>
+      <p className="mt-2 text-muted">Colors and fonts come from the selected template. Custom theming is not available yet.</p>
+      <div className="mt-6 overflow-hidden rounded-2xl border">
+        <PortfolioRenderer portfolio={portfolio} compact />
+      </div>
+    </div>
+  );
+}

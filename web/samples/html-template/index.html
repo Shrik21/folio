@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{name}} · {{headline}}</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- {{placeholders}} are filled in with the person's real details. See README.md. -->
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Back to top">{{initials}}</a>
+    <nav aria-label="Sections">
+      {{#hasProjects}}<a href="#work">Work</a>{{/hasProjects}}
+      {{#hasExperience}}<a href="#experience">Experience</a>{{/hasExperience}}
+      {{#hasSkills}}<a href="#skills">Skills</a>{{/hasSkills}}
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="theme" id="theme" type="button" aria-pressed="false" aria-label="Switch between dark and light">◐</button>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy reveal">
+        {{#profession}}<p class="eyebrow">{{profession}}</p>{{/profession}}
+        <h1>{{name}}</h1>
+        <p class="lead">{{headline}}</p>
+        {{#summary}}<p class="summary">{{summary}}</p>{{/summary}}
+        <div class="actions">
+          {{#emailLink}}<a class="btn primary" href="{{emailLink}}">Get in touch</a>{{/emailLink}}
+          {{#links.github}}<a class="btn" href="{{links.github}}">GitHub</a>{{/links.github}}
+          {{#links.linkedin}}<a class="btn" href="{{links.linkedin}}">LinkedIn</a>{{/links.linkedin}}
+          {{#links.website}}<a class="btn" href="{{links.website}}">Website</a>{{/links.website}}
+        </div>
+        {{#location}}<p class="where">{{location}}</p>{{/location}}
+      </div>
+      <div class="portrait reveal" aria-hidden="true">
+        {{#avatar}}<img src="{{avatar}}" alt="">{{/avatar}}
+        {{^avatar}}<span>{{initials}}</span>{{/avatar}}
+      </div>
+    </section>
+
+    {{#hasProjects}}
+    <section id="work" class="block">
+      <h2 class="reveal">Selected work</h2>
+      <div class="cards">
+        {{#projects}}
+        <article class="card reveal">
+          <h3>{{name}}</h3>
+          <p class="text">{{description}}</p>
+          <ul class="tags">{{#technologies}}<li>{{.}}</li>{{/technologies}}</ul>
+          {{#hasLinks}}
+          <p class="card-links">
+            {{#liveUrl}}<a href="{{liveUrl}}">Live site ↗</a>{{/liveUrl}}
+            {{#githubUrl}}<a href="{{githubUrl}}">Source ↗</a>{{/githubUrl}}
+          </p>
+          {{/hasLinks}}
+        </article>
+        {{/projects}}
+      </div>
+    </section>
+    {{/hasProjects}}
+
+    {{#hasExperience}}
+    <section id="experience" class="block">
+      <h2 class="reveal">Experience</h2>
+      <ol class="timeline">
+        {{#experience}}
+        <li class="reveal">
+          <p class="period">{{period}}</p>
+          <h3>{{role}}{{#company}} <span>at {{company}}</span>{{/company}}</h3>
+          <p class="text">{{description}}</p>
+        </li>
+        {{/experience}}
+      </ol>
+    </section>
+    {{/hasExperience}}
+
+    {{#hasSkills}}
+    <section id="skills" class="block">
+      <h2 class="reveal">Skills</h2>
+      <ul class="tags large reveal">{{#skills}}<li>{{.}}</li>{{/skills}}</ul>
+    </section>
+    {{/hasSkills}}
+
+    {{#hasEducation}}
+    <section class="block">
+      <h2 class="reveal">Education</h2>
+      <ul class="education">
+        {{#education}}
+        <li class="reveal"><strong>{{degree}}</strong><span>{{school}}</span><em>{{period}}</em></li>
+        {{/education}}
+      </ul>
+    </section>
+    {{/hasEducation}}
+  </main>
+
+  <footer id="contact" class="footer">
+    <h2>Let's talk</h2>
+    {{#emailLink}}<p><a class="big-link" href="{{emailLink}}">{{email}}</a></p>{{/emailLink}}
+    {{#phone}}<p class="muted"><a href="{{phoneLink}}">{{phone}}</a></p>{{/phone}}
+    <p class="muted small">© {{year}} {{name}}</p>
+  </footer>
+</body>
+</html>

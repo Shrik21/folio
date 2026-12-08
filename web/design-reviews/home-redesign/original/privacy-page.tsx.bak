@@ -1,0 +1,18 @@
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata = pageMetadata({
+  title: "Privacy",
+  description: "What Folio stores: sign-in profile fields, portfolio JSON, and session cookies.",
+  path: "/privacy",
+});
+
+export default function PrivacyPage() {
+  return (
+    <main id="main-content" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <h1 className="text-3xl font-semibold tracking-tight">Privacy</h1>
+      <p className="mt-4 leading-7 text-muted">
+        Folio stores the name and verified email your Google or GitHub account shares, plus the portfolio JSON you save. Resume parsing only records filename, MIME type, and size in this version. Drafts are private. Published pages are public. Sessions use an HttpOnly cookie. There is no advertising pixel.
+      </p>
+    </main>
+  );
+}

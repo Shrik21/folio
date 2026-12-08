@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/* ================================================================
+   LIGHT THEME (default)
+   ================================================================ */
+:root {
+  --background: #f7f8fb;
+  --foreground: #14213d;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --border: #e2e5ec;
+  --muted: #6b7594;
+  --accent: #335cff;
+  --accent-muted: #eef2ff;
+  --input-bg: #ffffff;
+  --input-border: #d1d5e0;
+  --error-bg: #fef2f2;
+  --error-text: #991b1b;
+  --success-bg: #f0fdf4;
+  --success-text: #166534;
+  --sidebar-bg: #0f172a;
+  --sidebar-text: #e2e8f0;
+  --sidebar-muted: #94a3b8;
+  --sidebar-hover: #1e293b;
+  --sidebar-active: #335cff;
+}
+
+/* ================================================================
+   DARK THEME
+   Navy-charcoal background with restrained blue/amber accents
+   ================================================================ */
+.dark {
+  --background: #0f1219;
+  --foreground: #e8eaf0;
+  --surface: #171c28;
+  --surface-raised: #1e2433;
+  --border: #2a3042;
+  --muted: #8b92a8;
+  --accent: #6b8aff;
+  --accent-muted: #1e2844;
+  --input-bg: #171c28;
+  --input-border: #2a3042;
+  --error-bg: #2d1515;
+  --error-text: #fca5a5;
+  --success-bg: #14261a;
+  --success-text: #86efac;
+  --sidebar-bg: #0b0e14;
+  --sidebar-text: #e2e8f0;
+  --sidebar-muted: #6b7594;
+  --sidebar-hover: #151a26;
+  --sidebar-active: #6b8aff;
+}
+
+/* ================================================================
+   TAILWIND v4 THEME TOKENS
+   ================================================================ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-muted: var(--accent-muted);
+  --color-input-bg: var(--input-bg);
+  --color-input-border: var(--input-border);
+  --color-error-bg: var(--error-bg);
+  --color-error-text: var(--error-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-text: var(--success-text);
+  --color-sidebar-bg: var(--sidebar-bg);
+  --color-sidebar-text: var(--sidebar-text);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active: var(--sidebar-active);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ================================================================
+   BASE STYLES
+   ================================================================ */
+html {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  min-width: 320px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,67 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { OnboardingShell } from "@/components/onboarding-shell";
+import { PortfolioRenderer } from "@/components/portfolio-renderer";
+import { api } from "@/lib/api";
+import { ApiError } from "@/lib/api-error";
+import { clearDraft, readDraft } from "@/lib/onboarding-draft";
+import { blankContent } from "@/lib/types";
+
+export default function PreviewPage() {
+  const router = useRouter();
+  const draft = useMemo(() => readDraft(), []);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const content = draft.content || blankContent();
+  const portfolio = {
+    slug: "",
+    profession: draft.profession || "Other Professional",
+    purpose: draft.purpose || "Personal Branding",
+    templateId: draft.templateId || "clean-professional",
+    content,
+  };
+
+  const publish = async () => {
+    setError("");
+    setBusy(true);
+    try {
+      let current = null as Awaited<ReturnType<typeof api.currentPortfolio>> | null;
+      try {
+        current = await api.currentPortfolio();
+      } catch (err) {
+        if (!(err instanceof ApiError && err.status === 404)) throw err;
+      }
+      const payload = {
+        profession: portfolio.profession,
+        purpose: portfolio.purpose,
+        templateId: portfolio.templateId,
+        content,
+      };
+      const saved = current
+        ? await api.updatePortfolio(current.id, payload)
+        : await api.createPortfolio(payload);
+      const published = await api.publish(saved.id);
+      clearDraft();
+      router.push(`/dashboard/portfolio?published=${published.slug}`);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Publishing did not finish. Your draft may still be here.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <OnboardingShell title="Your story. A whole new home." eyebrow="Publish when the introduction looks right. You can keep editing afterward.">
+      <div className="overflow-hidden rounded-2xl border border-border">
+        <PortfolioRenderer portfolio={portfolio} compact />
+      </div>
+      {!content.personalInfo.name.trim() ? <p className="mt-4 text-sm text-error-text" role="alert">Add your name before publishing.</p> : null}
+      {error ? <p className="mt-4 text-sm text-error-text" role="alert">{error}</p> : null}
+      <button type="button" disabled={busy || !content.personalInfo.name.trim()} onClick={() => void publish()} className="mt-6 inline-flex min-h-11 items-center rounded-md bg-foreground px-4 text-sm font-medium text-background disabled:opacity-50">
+        {busy ? "Publishing…" : "Publish portfolio"}
+      </button>
+    </OnboardingShell>
+  );
+}

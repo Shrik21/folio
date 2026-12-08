@@ -1,0 +1,18 @@
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata = pageMetadata({
+  title: "Contact",
+  description: "How to reach the operator of a Folio deployment.",
+  path: "/contact",
+});
+
+export default function ContactPage() {
+  return (
+    <main id="main-content" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <h1 className="text-3xl font-semibold tracking-tight">Contact</h1>
+      <p className="mt-4 leading-7 text-muted">
+        This repository does not run a hosted support inbox. If you deployed Folio, use the email or issue tracker you published for that deployment. Do not send resumes to a placeholder address.
+      </p>
+    </main>
+  );
+}
