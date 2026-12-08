@@ -4,9 +4,8 @@ import { TEMPLATE_CATEGORIES, TEMPLATE_GROUPS, groupsForCategory, type TemplateC
 
 /*
  * HTML templates: an admin uploads a ZIP holding a manifest (folio-template.json)
- * plus HTML, CSS, JavaScript and images. This module checks the ZIP and turns it
- * into a validated bundle. Rendering (placeholders, inlining, sandboxing) lives
- * in template-render.ts.
+ * plus HTML, CSS, images and fonts. Script files and active markup are rejected.
+ * Rendering (placeholders, inlining, stripping, CSP) lives in template-render.ts.
  */
 
 export const BUNDLE_LIMITS = {
@@ -144,6 +143,64 @@ export function normalizeBundlePath(path: string) {
 
 const extensionOf = (path: string) => path.slice(path.lastIndexOf(".") + 1).toLowerCase();
 
+/** Reads HTML or SVG as text, including UTF-16 with or without a BOM. */
+export function decodeMarkup(data: Buffer) {
+  if (data.length >= 2 && data[0] === 0xff && data[1] === 0xfe) return data.subarray(2).toString("utf16le");
+  if (data.length >= 2 && data[0] === 0xfe && data[1] === 0xff) {
+    const swapped = Buffer.from(data.subarray(2));
+    swapped.swap16();
+    return swapped.toString("utf16le");
+  }
+  const sample = data.subarray(0, Math.min(data.length, 64));
+  if (sample.length >= 8) {
+    let even = 0;
+    let odd = 0;
+    for (let i = 0; i < sample.length; i++) {
+      if (sample[i] !== 0) continue;
+      if (i % 2 === 0) even++;
+      else odd++;
+    }
+    const pairs = Math.floor(sample.length / 2);
+    if (odd > pairs * 0.6 && even < pairs * 0.2) return data.toString("utf16le");
+    if (even > pairs * 0.6 && odd < pairs * 0.2) {
+      const swapped = Buffer.from(data);
+      swapped.swap16();
+      return swapped.toString("utf16le");
+    }
+  }
+  return data.toString("utf8");
+}
+
+function flattenMarkup(text: string) {
+  const decoded = text
+    .replace(/&#x([0-9a-f]+);?/gi, (raw, hex: string) => {
+      const code = Number.parseInt(hex, 16);
+      return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : raw;
+    })
+    .replace(/&#(\d+);?/g, (raw, dec: string) => {
+      const code = Number(dec);
+      return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : raw;
+    });
+  return decoded.replaceAll("\u0000", "");
+}
+
+/** Plain-language problems in HTML or SVG. Empty when the file is inert. */
+export function activeContentProblems(text: string, kind: "html" | "svg") {
+  const flat = flattenMarkup(text);
+  const problems: string[] = [];
+  if (/<\s*\/?\s*script\b/i.test(flat)) problems.push("a <script> tag");
+  const handlers = [...flat.matchAll(/(?:^|[\s<])(on[a-z]+)\s*=/gi)].map((match) => match[1].toLowerCase());
+  if (handlers.length) problems.push(`an inline event handler (${[...new Set(handlers)].slice(0, 3).join(", ")})`);
+  if (/javascript\s*:/i.test(flat)) problems.push("a javascript: URL");
+  const frames = [...flat.matchAll(/<\s*(iframe|object|embed)\b/gi)].map((match) => match[1].toLowerCase());
+  if (frames.length) problems.push(`a <${[...new Set(frames)].join(">, <")}> tag`);
+  if (/<\s*foreignObject\b/i.test(flat)) problems.push("a <foreignObject> tag");
+  if (kind === "html" && [...flat.matchAll(/<\s*meta\b[^>]*>/gi)].some((match) => /http-equiv\s*=\s*["']?\s*refresh\b/i.test(match[0]))) {
+    problems.push("a meta refresh");
+  }
+  return problems;
+}
+
 /** PE, ELF, Mach-O, Java class, and shell scripts, even when the extension is disguised. */
 function looksExecutable(data: Buffer) {
   if (data.length >= 2 && data[0] === 0x4d && data[1] === 0x5a) return true;
@@ -180,14 +237,19 @@ export function parseBundleZip(zip: Buffer): ParsedBundle {
 
   const files = new Map<string, Buffer>();
   const scripts: string[] = [];
+  const scriptIssues: string[] = [];
   const rejected: string[] = [];
   for (const entry of kept) {
     const relative = normalizeBundlePath(strip ? entry.path.slice(strip.length) : entry.path);
     if (!relative) throw new BundleError(`“${entry.path}” has an unsafe path. File paths must stay inside the ZIP.`);
     if (relative.split("/").some((segment) => segment.startsWith("."))) continue; // hidden files
     const extension = extensionOf(relative);
-    if (SCRIPT_OR_EXECUTABLE.has(extension) || looksExecutable(entry.data) || (extension === "svg" && /<script\b/i.test(entry.data.toString("utf8")))) {
+    const markupKind = extension === "svg" ? "svg" : extension === "html" || extension === "htm" ? "html" : null;
+    const markup = markupKind ? activeContentProblems(decodeMarkup(entry.data), markupKind) : [];
+    if (SCRIPT_OR_EXECUTABLE.has(extension) || looksExecutable(entry.data) || markup.length) {
       scripts.push(relative);
+      for (const problem of markup) scriptIssues.push(`“${relative}” contains ${problem}.`);
+      if (!markup.length) scriptIssues.push(`“${relative}” is a script or executable file.`);
       continue;
     }
     if (!ALLOWED_EXTENSIONS.has(extension)) {
@@ -199,8 +261,9 @@ export function parseBundleZip(zip: Buffer): ParsedBundle {
   }
   if (scripts.length) {
     const shown = scripts.slice(0, 5).join(", ");
-    throw new BundleError(`This ZIP contains script or executable files, which aren't allowed: ${shown}${scripts.length > 5 ? ` and ${scripts.length - 5} more` : ""}.`, [
-      "Templates may use HTML, CSS, JSON, text, images, and fonts. JavaScript files are not accepted.",
+    throw new BundleError(`This ZIP contains script or executable content, which isn't allowed: ${shown}${scripts.length > 5 ? ` and ${scripts.length - 5} more` : ""}.`, [
+      "Templates may use HTML, CSS, JSON, text, images, and fonts. No script files, and no <script>, event handlers, javascript: links, frames, or meta refresh.",
+      ...scriptIssues.slice(0, 8),
     ]);
   }
   if (rejected.length) {

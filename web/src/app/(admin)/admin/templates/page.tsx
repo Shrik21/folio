@@ -463,10 +463,9 @@ export default function AdminTemplatesPage() {
                   <p className="font-semibold">What templates can and can&apos;t do</p>
                   <ul className="list-disc space-y-1.5 pl-5 text-muted">
                     <li>
-                      <strong className="font-semibold text-foreground">Script files are rejected</strong> (.js, .php, .sh, executables, and SVG files that contain a script). The page is rendered in a sandbox with no access to Folio, cookies, or storage.
-                      <span className="block mt-2">Only upload code you trust. Templates receive portfolio details and can load HTTPS images and approved CDN resources; the sandbox is not a guarantee against sharing those details.</span>
+                      <strong className="font-semibold text-foreground">No scripts at all.</strong> Script files are rejected, and HTML cannot contain a &lt;script&gt; tag, an event handler, a javascript: link, a frame, or a meta refresh. SVG cannot contain those, or a foreignObject. The page is shown with scripts disabled.
                     </li>
-                    <li>fetch/XHR requests, forms, iframes and localStorage are blocked. HTTPS images and approved CDN resources can still load. Scripts and styles can load from cdnjs.cloudflare.com, cdn.jsdelivr.net and unpkg.com; fonts from Google Fonts.</li>
+                    <li>Forms and iframes are blocked. Images can load from https://. Styles and fonts in the ZIP are inlined; Google Fonts can still load. Other CDNs cannot.</li>
                     <li>Images and fonts go in the ZIP (png, jpg, svg, webp, woff2…), or load from https:// addresses. Up to {data?.options.zip ? data.options.zip.maxFiles : 80} files; the unpacked files must stay under 3 MB.</li>
                     <li>Links open in a new tab. A portfolio is one page, so links to other pages in the ZIP don&apos;t work.</li>
                     <li>Every person&apos;s text is escaped, so it can&apos;t break the page.</li>

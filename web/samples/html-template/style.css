@@ -98,7 +98,7 @@ h1 { font-size: clamp(40px, 8vw, 84px); background: linear-gradient(120deg, var(
 .muted { color: var(--muted); }
 .small { font-size: 13px; margin-top: 40px; }
 
-/* Scroll-reveal: items fade in as they enter the screen (see script.js). */
+/* Scroll-reveal is not available: template pages cannot run script. Items stay visible. */
 .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
 .js .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {

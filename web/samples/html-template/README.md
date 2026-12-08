@@ -43,4 +43,4 @@ Edit these files, zip them, and upload the ZIP in **Admin → Templates**. See `
 | `{{hasProjects}}` `{{hasExperience}}` `{{hasEducation}}` `{{hasSkills}}` `{{hasLinks}}` | True when there's something to show |
 | `{{year}}` | The current year |
 
-Everything is HTML-escaped, so a person's text can't break the page. Separate script files (`.js`, `.php`, `.sh`, and other executables) are rejected. Keep the template to HTML, CSS, images, and fonts.
+Everything is HTML-escaped, so a person's text can't break the page. Script files are rejected, and the HTML cannot contain a `<script>` tag, an event handler (`onclick` and the rest), a `javascript:` link, a frame (`iframe`, `object`, `embed`), or a meta refresh. SVG has the same limits, plus no `foreignObject`. The page is shown with scripts disabled.
