@@ -12,7 +12,7 @@ You can start the site without Supabase or an AI API key. In this mode:
 - Signup and login automatically use **Local mode** with a signed, HTTP-only browser session.
 - Portfolio drafts are stored in this browser and can be opened through a local preview URL.
 - Résumé upload or pasted text works with the grounded local parser or Gemini.
-- The hardcoded administrator login works.
+- Administrator login works only after `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET` are set. There is no built-in account.
 - The admin dashboard opens, but displays zero live users and portfolios until Supabase is connected.
 
 Local mode is designed for development and product evaluation. It stores one account in the browser and is not a replacement for production authentication or cloud storage.
@@ -57,20 +57,19 @@ Open:
 
 Stop the development server with `Ctrl+C` in the terminal.
 
-## 4. Hardcoded administrator login
+## 4. Administrator login
 
-The requested administrator credentials are hardcoded in the server-only authentication module:
+Administrator email, password, and the session signing secret come only from the environment:
 
-```text
-Email:    admin@folio.com
-Password: Admin@123
-```
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD`
+- `ADMIN_SESSION_SECRET` (at least 32 random characters)
 
-Sign in at `http://127.0.0.1:8080/admin-login`. A successful login redirects to `/admin` and creates an eight-hour, HTTP-only, same-site session cookie.
+There is no built-in account. Sign in at `http://127.0.0.1:8080/admin-login` with those values. A successful login redirects to `/admin` and creates an eight-hour, HTTP-only, same-site session cookie.
 
-The hardcoded values are defined in `src/lib/admin-auth.server.ts`. They are not included in the browser JavaScript bundle. Change both the credentials and `SESSION_SIGNING_SECRET` in that file before deploying a public production instance.
+`src/lib/admin-auth.server.ts` reads those variables on the server. They are not included in the browser JavaScript bundle. Local-mode user cookies use `LOCAL_SESSION_SECRET` the same way.
 
-The hardcoded admin login is independent of Supabase Auth. Supabase is required only when the admin dashboard needs to read or manage live application data.
+This login is independent of Supabase Auth. Supabase is required only when the admin dashboard needs to read or manage live application data. This directory is a leftover Lovable import. Production Folio is the Express API and the Vite app, and its database is Atlas cluster `folio-production-v2`, database `folio`, via `MONGODB_URI`.
 
 ## 5. Configure the environment
 
@@ -111,7 +110,7 @@ Important:
 - Never prefix the service-role key with `VITE_`.
 - Never expose `SUPABASE_SERVICE_ROLE_KEY` to browser code or commit it to Git.
 - Restart the development server after changing `.env`.
-- `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env.example` are used only by the optional `admin:bootstrap` script. They do not change the separate hardcoded login described above.
+- Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, and `LOCAL_SESSION_SECRET` in `.env`. `.env.example` contains names only. The bootstrap script uses the same email and password and refuses to run when they are missing.
 
 ## 6. Create the Supabase data model
 
@@ -184,7 +183,7 @@ The project also contains a bootstrap script that creates a Supabase Auth user w
 npm run admin:bootstrap
 ```
 
-This script requires `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. It is separate from the hardcoded `/admin-login` authentication and is not required for that login to work.
+This script requires `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`. It does not invent an administrator. `/admin-login` uses the same email and password plus `ADMIN_SESSION_SECRET`.
 
 ## 8. Configure AI résumé structuring
 
@@ -244,7 +243,7 @@ Public portfolio pages are server-rendered and include canonical metadata and Pr
 ## 10. Administrator workflow
 
 1. Visit `/admin-login`.
-2. Enter `admin@folio.com` and `Admin@123`.
+2. Enter the `ADMIN_EMAIL` and `ADMIN_PASSWORD` values from the environment.
 3. Review account, portfolio, and view totals.
 4. Open published portfolios for inspection.
 5. Unpublish a portfolio when needed.
@@ -271,7 +270,7 @@ If Supabase is not configured, the admin login still works but the dashboard sho
 | `/dashboard`                 | Authenticated portfolio studio     |
 | `/p/{slug}`                  | Supabase-backed public portfolio   |
 | `/local/{slug}`              | Same-browser Local-mode preview    |
-| `/admin-login`               | Hardcoded administrator login      |
+| `/admin-login`               | Environment-configured administrator login |
 | `/admin`                     | Protected administration dashboard |
 | `/sitemap.xml`               | Generated search sitemap           |
 
@@ -289,7 +288,7 @@ src/
     supabase/         Browser/server clients, types, and auth middleware
   lib/
     admin-auth.ts     Browser-callable admin server functions
-    admin-auth.server.ts  Server-only hardcoded admin authentication
+    admin-auth.server.ts  Server-only administrator authentication (environment credentials)
     local-auth.ts     Browser-callable Local-mode auth functions
     local-auth.server.ts  Signed local account and session cookies
     ai-resume.ts      AI/local résumé structuring and audit logic
@@ -345,7 +344,7 @@ Before deployment:
 2. Add all environment variables to the hosting provider.
 3. Apply the Supabase migration.
 4. Add the production URL to Supabase Auth redirects.
-5. Change the hardcoded administrator credentials and signing secret.
+5. Confirm `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, and `LOCAL_SESSION_SECRET` are set on the host and are not committed.
 6. Run all quality checks.
 7. Test signup, login, résumé upload, publish, public portfolio, admin login, and logout on the deployed site.
 
@@ -401,7 +400,7 @@ Confirm that the slug exists and the portfolio status is `published`. Draft and 
 
 - Keep `.env` out of version control.
 - Never expose the Supabase service-role key to the browser.
-- Replace the hardcoded admin password and signing secret before public deployment.
+- Set administrator and signing secrets only in the host environment. Do not restore a built-in account.
 - Keep the résumé storage bucket private.
 - Preserve the supplied Row Level Security policies.
 - Review AI-generated content before publishing.

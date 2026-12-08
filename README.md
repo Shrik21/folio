@@ -46,9 +46,11 @@ The application uses one shared portfolio record and a template catalog. Publish
 - OpenAPI 3.1 + Orval-generated React Query and Zod helpers
 - Replit-managed workflow routing
 
-Authentication, object storage, AI provider calls, payments, custom domains, and privacy-safe analytics are designed as server-side service boundaries for the next product phases. No secrets are committed to the repository.
+Authentication, object storage, AI provider calls, payments, custom domains, and privacy-safe analytics are designed as server-side service boundaries for the next product phases. Secrets are read from the environment. `.env` files are gitignored.
 
-The current admin username is `Admin`. The password is read only from the `ADMIN_PASSWORD` Replit Secret; it is never hardcoded into the client or source tree.
+Administrator login requires `ADMIN_USERNAME` and either `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH`. There is no built-in account. MongoDB production uses Atlas cluster `folio-production-v2` and database `folio`, with the connection string only in `MONGODB_URI`.
+
+`folio-project-import/` is a leftover Lovable copy. It is not part of the pnpm workspace and is not what Vercel or Render deploy. Its administrator and cookie secrets also come only from the environment.
 
 ## Local development
 
