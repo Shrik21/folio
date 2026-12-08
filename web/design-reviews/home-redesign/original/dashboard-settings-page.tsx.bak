@@ -1,0 +1,19 @@
+"use client";
+
+import { useAuth } from "@/lib/auth-client";
+import { useCurrentPortfolio } from "@/lib/use-portfolio";
+
+export default function SettingsPage() {
+  const auth = useAuth();
+  const { portfolio, loading } = useCurrentPortfolio();
+  if (loading) return <p role="status">Loading…</p>;
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold">Settings</h1>
+      <p className="mt-3 text-sm text-muted">Signed in as {auth.user?.name} ({auth.user?.email || "no email on file"}).</p>
+      <p className="mt-2 text-sm text-muted">Visibility: {portfolio?.status === "published" ? "Published" : "Draft"}.</p>
+      <p className="mt-4 text-sm text-muted">Billing is not connected. This workspace cannot charge you.</p>
+      <button type="button" className="mt-6 text-sm font-medium text-error-text" onClick={() => void auth.signOut()}>Sign out</button>
+    </div>
+  );
+}

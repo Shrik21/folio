@@ -1,0 +1,55 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useAuth } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
+import { ThemeSwitcher } from "@/components/theme-switcher";
+
+const links = [
+  ["/dashboard", "Overview"],
+  ["/dashboard/portfolio", "Portfolio"],
+  ["/dashboard/content", "Content"],
+  ["/dashboard/templates", "Templates"],
+  ["/dashboard/appearance", "Appearance"],
+  ["/dashboard/domain", "Domain"],
+  ["/dashboard/analytics", "Analytics"],
+  ["/dashboard/settings", "Settings"],
+];
+
+export function DashboardShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const auth = useAuth();
+  return (
+    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
+      <aside className="border-b border-border bg-sidebar-bg text-sidebar-text lg:min-h-dvh lg:border-b-0">
+        <div className="flex items-center justify-between px-4 py-4">
+          <Link href="/" className="text-lg font-semibold">folio.</Link>
+        </div>
+        <nav className="flex gap-2 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible" aria-label="Workspace">
+          {links.map(([href, label]) => (
+            <Link key={href} href={href} className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-sm", pathname === href ? "bg-sidebar-active text-sidebar-text" : "text-sidebar-muted")} aria-current={pathname === href ? "page" : undefined}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <div className="hidden px-4 py-4 text-sm lg:block">
+          <p>{auth.user?.name}</p>
+          <div className="mt-4 flex items-center justify-between">
+            <button type="button" className="text-sidebar-muted underline" onClick={() => void auth.signOut()}>
+              Sign out
+            </button>
+            <ThemeSwitcher compact />
+          </div>
+        </div>
+      </aside>
+      <div className="min-w-0">
+        <header className="sticky top-0 z-10 flex min-h-14 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur">
+          <p className="text-sm text-muted">Workspace</p>
+          <button type="button" className="text-sm lg:hidden" onClick={() => void auth.signOut()}>Sign out</button>
+        </header>
+        <div className="px-4 py-6 sm:px-6">{children}</div>
+      </div>
+    </div>
+  );
+}

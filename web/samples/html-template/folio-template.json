@@ -1,0 +1,9 @@
+{
+  "id": "aurora-dev",
+  "name": "Aurora Dev",
+  "description": "A dark, glowing developer portfolio with a gradient hero, project cards and a scroll-reveal timeline.",
+  "category": "developers",
+  "premium": false,
+  "recommendedFor": ["Software Developer", "Backend Engineer", "Full-stack Developer"],
+  "accent": "#7c9cff"
+}

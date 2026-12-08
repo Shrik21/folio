@@ -1,0 +1,28 @@
+import { guides } from "@/content/guides";
+import { pageMetadata } from "@/lib/metadata";
+import Link from "next/link";
+
+export const metadata = pageMetadata({
+  title: "Guides",
+  description: "Practical notes on turning a resume into a portfolio for developers, designers, and freelancers.",
+  path: "/guides",
+});
+
+export default function GuidesPage() {
+  return (
+    <main id="main-content" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <h1 className="text-3xl font-semibold tracking-tight">Guides</h1>
+      <p className="mt-4 text-muted">Short, original articles about publishing a portfolio with Folio as it exists today.</p>
+      <ul className="mt-10 grid gap-4">
+        {guides.map((guide) => (
+          <li key={guide.slug}>
+            <Link href={`/guides/${guide.slug}`} className="block rounded-2xl border border-border bg-surface p-6 hover:border-border">
+              <h2 className="text-lg font-semibold">{guide.title}</h2>
+              <p className="mt-2 text-sm text-muted">{guide.description}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}

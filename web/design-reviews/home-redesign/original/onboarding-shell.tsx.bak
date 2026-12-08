@@ -1,0 +1,43 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const steps = [
+  { href: "/onboarding/upload", label: "Resume" },
+  { href: "/onboarding/details", label: "Details" },
+  { href: "/onboarding/profession", label: "Direction" },
+  { href: "/onboarding/templates", label: "Design" },
+  { href: "/onboarding/preview", label: "Publish" },
+];
+
+export function OnboardingShell({ children, title, eyebrow }: { children: React.ReactNode; title: string; eyebrow: string }) {
+  const pathname = usePathname();
+  const current = Math.max(0, steps.findIndex((step) => step.href === pathname));
+  return (
+    <div className="min-h-dvh bg-background">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-surface px-4 py-3">
+        <Link href="/" className="text-lg font-semibold">folio<span className="text-accent">.</span></Link>
+        <Link href="/dashboard" className="text-sm text-muted">Exit setup</Link>
+      </header>
+      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <aside className="hidden lg:block">
+          <p className="text-xs font-medium uppercase text-muted">Step {current + 1} of 5</p>
+          <ol className="mt-4 grid gap-2">
+            {steps.map((step, index) => (
+              <li key={step.href} className={index === current ? "font-semibold" : "text-muted"}>
+                {index < current ? <Link href={step.href}>{step.label}</Link> : step.label}
+              </li>
+            ))}
+          </ol>
+        </aside>
+        <div>
+          <p className="text-sm text-accent lg:hidden">Step {current + 1} of 5</p>
+          <h1 className="mt-2 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+          <p className="mt-2 max-w-xl text-muted">{eyebrow}</p>
+          <div className="mt-8">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}

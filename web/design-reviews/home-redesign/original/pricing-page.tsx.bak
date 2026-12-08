@@ -1,0 +1,83 @@
+import { JsonLd } from "@/components/json-ld";
+import { pageMetadata } from "@/lib/metadata";
+import { faqPageSchema, softwareApplicationSchema } from "@/lib/structured-data";
+import Link from "next/link";
+
+const faqs = [
+  {
+    question: "Can I build a portfolio for free?",
+    answer: "Yes. The free plan includes one published portfolio, the Clean Professional design, and a shareable link. You must sign in before publishing.",
+  },
+  {
+    question: "Can I publish premium designs?",
+    answer: "Not in this version. You can preview Developer Command Center and Bento Professional. Checkout is not connected, so only the free template can go live.",
+  },
+  {
+    question: "Can I connect my own domain?",
+    answer: "Custom domains are planned. Use the included /p/slug address for now. Editing does not change that address.",
+  },
+  {
+    question: "Can I change a live portfolio?",
+    answer: "Yes. Save edits in the dashboard. You can also unpublish. View counts include repeat visits and your own visits.",
+  },
+];
+
+export const metadata = pageMetadata({
+  title: "Pricing",
+  description: "Start free with one published portfolio. Studio is listed at $12/month as a planned offering; checkout is not available yet.",
+  path: "/pricing",
+});
+
+export default function PricingPage() {
+  return (
+    <main id="main-content" className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+      <JsonLd data={softwareApplicationSchema()} />
+      <JsonLd data={faqPageSchema(faqs)} />
+      <h1 className="text-3xl font-semibold tracking-tight">Start with your story. Make more of it later.</h1>
+      <p className="mt-4 max-w-2xl text-muted">
+        Pricing below is honest about what ships today. Studio is not for sale yet.
+      </p>
+      <div className="mt-10 grid gap-6 md:grid-cols-2">
+        <article className="rounded-2xl border border-border bg-surface p-8">
+          <h2 className="text-2xl font-semibold">Free</h2>
+          <p className="mt-2 text-sm text-muted">Everything you need to make a start.</p>
+          <p className="mt-6 text-4xl font-semibold">$0<span className="text-base font-normal text-muted"> / month</span></p>
+          <Link href="/signup" className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-foreground text-sm font-medium text-background">
+            Create my free portfolio
+          </Link>
+          <ul className="mt-6 space-y-3 text-sm text-muted">
+            <li>One published portfolio</li>
+            <li>Clean Professional design</li>
+            <li>Shareable /p/slug link</li>
+            <li>Edit and unpublish anytime</li>
+          </ul>
+        </article>
+        <article className="rounded-2xl border border-blue-200 bg-accent-muted p-8">
+          <p className="text-xs font-semibold uppercase tracking-wide text-blue-800">Coming later</p>
+          <h2 className="mt-2 text-2xl font-semibold">Studio</h2>
+          <p className="mt-2 text-sm text-muted">Listed for planning only. No checkout in this release.</p>
+          <p className="mt-6 text-4xl font-semibold">$12<span className="text-base font-normal text-muted"> / month</span></p>
+          <Link href="/templates" className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-md border border-border bg-surface text-sm font-medium">
+            Preview premium designs
+          </Link>
+          <ul className="mt-6 space-y-3 text-sm text-muted">
+            <li>Premium templates (not publishable yet)</li>
+            <li>Custom domains (not available)</li>
+            <li>Expanded insights (not available)</li>
+          </ul>
+        </article>
+      </div>
+      <section className="mt-16">
+        <h2 className="text-2xl font-semibold">Questions</h2>
+        <div className="mt-6 divide-y divide-gray-200">
+          {faqs.map((faq) => (
+            <details key={faq.question} className="py-4">
+              <summary className="cursor-pointer list-none text-left text-sm font-medium">{faq.question}</summary>
+              <p className="mt-2 text-sm leading-6 text-muted">{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}

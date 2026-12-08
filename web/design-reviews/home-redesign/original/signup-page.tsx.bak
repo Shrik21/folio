@@ -1,0 +1,22 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { AuthForm } from "@/components/auth-form";
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata = pageMetadata({
+  title: "Create an account",
+  description: "Create a Folio account with Google or GitHub.",
+  path: "/signup",
+  index: false,
+});
+
+export default function SignupPage() {
+  return (
+    <main id="main-content" className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-12">
+      <Link href="/" className="mb-8 text-xl font-semibold">folio<span className="text-accent">.</span></Link>
+      <Suspense fallback={<p>Loading…</p>}>
+        <AuthForm signup />
+      </Suspense>
+    </main>
+  );
+}

@@ -1,0 +1,57 @@
+"use client";
+
+import { useState } from "react";
+import { api } from "@/lib/api";
+import { ApiError } from "@/lib/api-error";
+import type { PortfolioContent } from "@/lib/types";
+import { useCurrentPortfolio } from "@/lib/use-portfolio";
+import { hasIntroErrors, validateIntro } from "@/lib/validation";
+
+export default function ContentPage() {
+  const { portfolio, setPortfolio, loading, error } = useCurrentPortfolio();
+  const [edited, setEdited] = useState<PortfolioContent | null>(null);
+  const [status, setStatus] = useState("");
+  if (loading) return <p role="status">Loading…</p>;
+  if (error) return <p role="alert">{error}</p>;
+  if (!portfolio) return <p>Create a portfolio first.</p>;
+  const content = edited ?? portfolio.content;
+  const info = content.personalInfo;
+  const save = async () => {
+    const errors = validateIntro(info);
+    if (hasIntroErrors(errors)) {
+      setStatus(Object.values(errors)[0] || "Fix validation errors.");
+      return;
+    }
+    try {
+      setPortfolio(await api.updatePortfolio(portfolio.id, { content }));
+      setEdited(null);
+      setStatus("Saved. Refresh the page to confirm it persisted.");
+    } catch (err) {
+      setStatus(err instanceof ApiError ? err.message : "Save failed.");
+    }
+  };
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">Tell your story</h1>
+        <button type="button" onClick={() => void save()} className="inline-flex min-h-11 items-center rounded-md bg-foreground px-4 text-sm font-medium text-background">Save changes</button>
+      </div>
+      {status ? <p className="mt-3 text-sm" role="status">{status}</p> : null}
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <label className="grid gap-1 text-sm font-medium">Name<input className="min-h-11 rounded-md border px-3 font-normal" value={info.name} onChange={(e) => setEdited({ ...content, personalInfo: { ...info, name: e.target.value } })} /></label>
+        <label className="grid gap-1 text-sm font-medium">Headline<input className="min-h-11 rounded-md border px-3 font-normal" value={info.headline} onChange={(e) => setEdited({ ...content, personalInfo: { ...info, headline: e.target.value } })} /></label>
+        <label className="grid gap-1 text-sm font-medium">Email<input type="email" className="min-h-11 rounded-md border px-3 font-normal" value={info.email} onChange={(e) => setEdited({ ...content, personalInfo: { ...info, email: e.target.value } })} /></label>
+        <label className="grid gap-1 text-sm font-medium">Location<input className="min-h-11 rounded-md border px-3 font-normal" value={info.location} onChange={(e) => setEdited({ ...content, personalInfo: { ...info, location: e.target.value } })} /></label>
+        <label className="grid gap-1 text-sm font-medium md:col-span-2">Summary<textarea className="min-h-28 rounded-md border px-3 py-2 font-normal" value={info.summary} onChange={(e) => setEdited({ ...content, personalInfo: { ...info, summary: e.target.value } })} /></label>
+      </div>
+      <h2 className="mt-8 text-lg font-semibold">Projects</h2>
+      {content.projects.map((project, index) => (
+        <div key={project.id} className="mt-3 grid gap-2 rounded-xl border p-4">
+          <label className="grid gap-1 text-sm font-medium">Name<input className="min-h-11 rounded-md border px-3 font-normal" value={project.name} onChange={(e) => setEdited({ ...content, projects: content.projects.map((item, i) => i === index ? { ...item, name: e.target.value } : item) })} /></label>
+          <label className="grid gap-1 text-sm font-medium">Description<textarea className="min-h-20 rounded-md border px-3 py-2 font-normal" value={project.description} onChange={(e) => setEdited({ ...content, projects: content.projects.map((item, i) => i === index ? { ...item, description: e.target.value } : item) })} /></label>
+        </div>
+      ))}
+      <button type="button" className="mt-3 text-sm font-medium text-accent" onClick={() => setEdited({ ...content, projects: [...content.projects, { id: crypto.randomUUID(), name: "", description: "", technologies: [], githubUrl: "", liveUrl: "", image: null }] })}>Add project</button>
+    </div>
+  );
+}

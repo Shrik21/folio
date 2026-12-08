@@ -1,0 +1,54 @@
+export const guides = [
+  {
+    slug: "resume-to-portfolio",
+    title: "How to turn a resume into a portfolio",
+    description: "Use your existing resume as a source, then rewrite it for a public page.",
+    datePublished: "2026-09-01",
+    dateModified: "2026-09-14",
+    body: [
+      "Start with the resume you already send. Folio can accept a PDF or DOCX filename so you can begin setup, but it does not extract employers or metrics for you yet. Treat every field as something you typed.",
+      "A portfolio is not a PDF in a browser. Keep one headline, a short summary, a few projects with links, and contact details you are willing to publish.",
+      "Publish only when the name, headline, and at least one piece of work feel true. You can unpublish without deleting the draft.",
+    ],
+  },
+  {
+    slug: "developers",
+    title: "Portfolio guidance for developers",
+    description: "Show shipped systems without dumping every repository onto the page.",
+    datePublished: "2026-09-01",
+    dateModified: "2026-09-14",
+    body: [
+      "Lead with two or three projects that a hiring manager can open. Include the problem, your role, and a live or GitHub URL. Skip vanity star counts you cannot verify.",
+      "Developer Command Center is a dark preview in Folio. It cannot be published until Studio checkout exists. Use Clean Professional if you need a live link today.",
+      "Keep skills honest. A short list of tools you used in the projects above is more useful than a wall of logos.",
+    ],
+  },
+  {
+    slug: "designers",
+    title: "Portfolio guidance for designers",
+    description: "Give each project context, not only a gallery of images.",
+    datePublished: "2026-09-01",
+    dateModified: "2026-09-14",
+    body: [
+      "Write what you were asked to do, the constraint, and the outcome. Optional image URLs work if they are public HTTPS links.",
+      "Bento Professional is a modular preview. Like other premium templates, it is not publishable in this version.",
+      "If you have no case-study images yet, Clean Professional still reads well with typography and project text alone.",
+    ],
+  },
+  {
+    slug: "freelancers",
+    title: "Portfolio guidance for freelancers",
+    description: "Make it easy to hire you without oversharing private client data.",
+    datePublished: "2026-09-01",
+    dateModified: "2026-09-14",
+    body: [
+      "State who you help and how to start a conversation. A public email is enough; phone numbers are optional.",
+      "Name outcomes you can stand behind. Folio will not invent testimonials or revenue figures.",
+      "Use the same public link on proposals and invoices. Editing later does not change the slug.",
+    ],
+  },
+] as const;
+
+export function getGuide(slug: string) {
+  return guides.find((guide) => guide.slug === slug);
+}

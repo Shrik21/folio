@@ -1,0 +1,15 @@
+"use client";
+
+import { useCurrentPortfolio } from "@/lib/use-portfolio";
+
+export default function DomainPage() {
+  const { portfolio, loading } = useCurrentPortfolio();
+  if (loading) return <p role="status">Loading…</p>;
+  const slug = portfolio?.slug || "your-slug";
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold">Domain</h1>
+      <p className="mt-2 text-muted">Your included address is <code>/p/{slug}</code>. Connecting a domain you own is not available in this version.</p>
+    </div>
+  );
+}

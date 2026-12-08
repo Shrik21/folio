@@ -1,0 +1,51 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import { ApiError } from "@/lib/api-error";
+import { fallbackTemplates, type PortfolioTemplate } from "@/lib/types";
+import { useCurrentPortfolio } from "@/lib/use-portfolio";
+
+export default function TemplatesPage() {
+  const { portfolio, setPortfolio, loading, error } = useCurrentPortfolio();
+  const [templates, setTemplates] = useState<PortfolioTemplate[]>(fallbackTemplates);
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    api.templates().then(setTemplates).catch(() => setTemplates(fallbackTemplates));
+  }, []);
+  if (loading) return <p role="status">Loading…</p>;
+  if (error) return <p role="alert">{error}</p>;
+  if (!portfolio) return <p>Create a portfolio first.</p>;
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold">Templates</h1>
+      <p className="mt-2 text-muted">Premium designs save for preview but cannot be published yet.</p>
+      {status ? <p className="mt-3 text-sm" role="status">{status}</p> : null}
+      <fieldset className="mt-6">
+        <legend className="sr-only">Choose template</legend>
+        <div className="grid gap-4 md:grid-cols-2">
+          {templates.map((template) => (
+            <label key={template.id} className={`rounded-2xl border bg-surface p-5 ${portfolio.templateId === template.id ? "border-blue-600" : "border-border"}`}>
+              <input
+                type="radio"
+                name="template"
+                className="sr-only"
+                checked={portfolio.templateId === template.id}
+                onChange={async () => {
+                  try {
+                    setPortfolio(await api.updatePortfolio(portfolio.id, { templateId: template.id }));
+                    setStatus("Design saved.");
+                  } catch (err) {
+                    setStatus(err instanceof ApiError ? err.message : "Could not change template.");
+                  }
+                }}
+              />
+              <strong>{template.name}</strong>
+              <p className="mt-2 text-sm text-muted">{template.description}</p>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+  );
+}

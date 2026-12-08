@@ -1,0 +1,38 @@
+import { pageMetadata } from "@/lib/metadata";
+import Link from "next/link";
+
+export const metadata = pageMetadata({
+  title: "Features",
+  description: "What Folio can do today: resume intake, editing, three templates, publish and unpublish, and a public portfolio link.",
+  path: "/features",
+});
+
+export default function FeaturesPage() {
+  const items = [
+    ["Guided setup", "Five steps from resume or blank details to a published page."],
+    ["Real persistence", "Portfolio content is stored in PostgreSQL through the Express API. Refreshing does not invent data."],
+    ["Three templates", "Clean Professional is free to publish. The other two are preview-only until billing exists."],
+    ["Public link", "Published sites live at /p/your-slug. Drafts are never returned by the public API."],
+    ["View counts", "Simple page-load totals, including repeat visits. No referral reports yet."],
+    ["Not included yet", "AI extraction, custom domains, payments, and detailed analytics."],
+  ];
+  return (
+    <main id="main-content" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <h1 className="text-3xl font-semibold tracking-tight">What Folio does now</h1>
+      <p className="mt-4 text-muted">
+        Folio is a working portfolio publisher, not a finished SaaS suite. The list below matches the current backend.
+      </p>
+      <div className="mt-10 grid gap-6">
+        {items.map(([t, d]) => (
+          <section key={t} className="rounded-2xl border border-border bg-surface p-6">
+            <h2 className="text-lg font-semibold">{t}</h2>
+            <p className="mt-2 text-sm leading-6 text-muted">{d}</p>
+          </section>
+        ))}
+      </div>
+      <Link href="/signup" className="mt-10 inline-flex min-h-11 items-center rounded-md bg-foreground px-5 py-2.5 text-sm font-medium text-background">
+        Start a free portfolio
+      </Link>
+    </main>
+  );
+}

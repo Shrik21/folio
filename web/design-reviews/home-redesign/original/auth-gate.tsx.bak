@@ -1,0 +1,27 @@
+"use client";
+
+import Link from "next/link";
+import { useAuth } from "@/lib/auth-client";
+
+export function AuthGate({ children }: { children: React.ReactNode }) {
+  const auth = useAuth();
+  if (auth.status === "loading") {
+    return (
+      <main id="main-content" className="grid min-h-dvh place-items-center p-6">
+        <p role="status">Checking your session…</p>
+      </main>
+    );
+  }
+  if (auth.status !== "authenticated") {
+    return (
+      <main id="main-content" className="mx-auto flex min-h-dvh max-w-md flex-col justify-center p-6 text-center">
+        <h1 className="text-2xl font-semibold">Your workspace is waiting.</h1>
+        <p className="mt-3 text-muted">Sign in to save and publish your portfolio.</p>
+        <Link href="/login" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-foreground px-4 text-sm font-medium text-background">
+          Sign in to continue
+        </Link>
+      </main>
+    );
+  }
+  return <>{children}</>;
+}

@@ -1,0 +1,56 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { OnboardingShell } from "@/components/onboarding-shell";
+import { readDraft, saveDraft } from "@/lib/onboarding-draft";
+
+const purposes = [
+  ["Job Search", "Land your next opportunity"],
+  ["Freelancing", "Turn visitors into clients"],
+  ["Personal Branding", "Build your presence"],
+  ["Consulting", "Share your expertise"],
+  ["Showcase Projects", "Let the work lead"],
+  ["Networking", "Make new connections"],
+];
+
+export default function ProfessionPage() {
+  const router = useRouter();
+  const draft = readDraft();
+  const [profession, setProfession] = useState(draft.profession || "Software Developer");
+  const [purpose, setPurpose] = useState(draft.purpose || "Job Search");
+  return (
+    <OnboardingShell title="What’s your next chapter?" eyebrow="This helps you pick a design. It is saved with your portfolio.">
+      <form
+        className="grid gap-6 rounded-2xl border border-border bg-surface p-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          saveDraft({ profession, purpose });
+          router.push("/onboarding/templates");
+        }}
+      >
+        <label className="grid gap-1 text-sm font-medium" htmlFor="profession">
+          What kind of work do you do?
+          <select id="profession" className="min-h-11 rounded-md border border-border px-3 font-normal" value={profession} onChange={(event) => setProfession(event.target.value)}>
+            {["Software Developer", "AI Engineer", "Data Scientist", "Product Manager", "UI/UX Designer", "Writer", "Photographer", "Consultant", "Marketing Professional", "Teacher", "Researcher", "Student", "Other Professional"].map((item) => (
+              <option key={item} value={item}>{item}</option>
+            ))}
+          </select>
+        </label>
+        <fieldset>
+          <legend className="text-sm font-medium">What should this portfolio help with?</legend>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {purposes.map(([title, subtitle]) => (
+              <label key={title} className={`rounded-xl border p-4 ${purpose === title ? "border-blue-600 ring-2 ring-blue-100" : "border-border"}`}>
+                <input className="sr-only" type="radio" name="purpose" value={title} checked={purpose === title} onChange={() => setPurpose(title)} />
+                <strong>{title}</strong>
+                <span className="mt-1 block text-sm font-normal text-muted">{subtitle}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-md bg-foreground text-sm font-medium text-background">Explore designs</button>
+      </form>
+    </OnboardingShell>
+  );
+}

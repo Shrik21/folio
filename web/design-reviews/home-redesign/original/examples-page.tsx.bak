@@ -1,0 +1,27 @@
+import { pageMetadata } from "@/lib/metadata";
+import Link from "next/link";
+
+export const metadata = pageMetadata({
+  title: "Examples",
+  description: "Folio does not invent customer testimonials. These pages show template structure with clearly labeled sample copy.",
+  path: "/examples",
+});
+
+export default function ExamplesPage() {
+  return (
+    <main id="main-content" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <h1 className="text-3xl font-semibold tracking-tight">Honest examples, not invented customers</h1>
+      <p className="mt-4 text-muted">
+        There is no public customer case study yet. The template gallery uses labeled sample layouts so you can judge spacing and hierarchy before adding your own work.
+      </p>
+      <ul className="mt-8 list-disc space-y-3 pl-5 text-foreground">
+        <li>
+          <Link href="/templates" className="font-medium text-accent">Browse templates</Link> — structural previews only.
+        </li>
+        <li>
+          After you publish, your live URL is <code className="rounded bg-gray-100 px-1">/p/your-slug</code>. Unpublished drafts return 404 to visitors.
+        </li>
+      </ul>
+    </main>
+  );
+}

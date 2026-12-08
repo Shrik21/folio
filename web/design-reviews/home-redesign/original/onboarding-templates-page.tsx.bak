@@ -1,0 +1,44 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { OnboardingShell } from "@/components/onboarding-shell";
+import { api } from "@/lib/api";
+import { readDraft, saveDraft } from "@/lib/onboarding-draft";
+import { fallbackTemplates, type PortfolioTemplate } from "@/lib/types";
+
+export default function TemplatesStep() {
+  const router = useRouter();
+  const [templates, setTemplates] = useState<PortfolioTemplate[]>(fallbackTemplates);
+  const [chosen, setChosen] = useState(readDraft().templateId || "clean-professional");
+  useEffect(() => {
+    api.templates().then(setTemplates).catch(() => setTemplates(fallbackTemplates));
+  }, []);
+  return (
+    <OnboardingShell title="Find a style that feels like you." eyebrow="Premium templates can be previewed. Only the free design can be published today.">
+      <fieldset>
+        <legend className="sr-only">Template</legend>
+        <div className="grid gap-4 md:grid-cols-2">
+          {templates.map((template) => (
+            <label key={template.id} className={`rounded-2xl border bg-surface p-5 ${chosen === template.id ? "border-blue-600 ring-2 ring-blue-100" : "border-border"}`}>
+              <input className="sr-only" type="radio" name="template" value={template.id} checked={chosen === template.id} onChange={() => setChosen(template.id)} />
+              <strong>{template.name}</strong>
+              <span className="ml-2 text-xs">{template.premium ? "Premium preview" : "Free to publish"}</span>
+              <p className="mt-2 text-sm text-muted">{template.description}</p>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <button
+        type="button"
+        className="mt-6 inline-flex min-h-11 items-center rounded-md bg-foreground px-4 text-sm font-medium text-background"
+        onClick={() => {
+          saveDraft({ templateId: chosen });
+          router.push("/onboarding/preview");
+        }}
+      >
+        Preview my portfolio
+      </button>
+    </OnboardingShell>
+  );
+}

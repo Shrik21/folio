@@ -1,0 +1,18 @@
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata = pageMetadata({
+  title: "About",
+  description: "Folio is an open portfolio builder connected to an Express API and PostgreSQL.",
+  path: "/about",
+});
+
+export default function AboutPage() {
+  return (
+    <main id="main-content" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <h1 className="text-3xl font-semibold tracking-tight">About Folio</h1>
+      <p className="mt-4 leading-7 text-muted">
+        Folio is a Next.js frontend for an existing Express API. It publishes one portfolio per signed-in user as a public page. It does not claim a customer base, funding round, or processed resume count.
+      </p>
+    </main>
+  );
+}

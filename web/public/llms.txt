@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Folio public pages: home, templates, features, pricing, examples, guides, about, contact, privacy, terms, and published /p/* portfolios.
+# Private: /login /signup /onboarding /dashboard /admin
+# Stack: Next.js 16.3.5 frontend proxying /api to Express + PostgreSQL.
