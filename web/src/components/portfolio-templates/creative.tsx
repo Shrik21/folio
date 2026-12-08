@@ -26,7 +26,7 @@ export function CreativeTemplate({ view, compact, idPrefix, theme }: TemplatePro
   const sectionTitle = "t-display text-3xl font-semibold tracking-tight @2xl:text-5xl";
 
   return (
-    <TemplateRoot theme={theme} compact={compact} className="relative overflow-hidden">
+    <TemplateRoot theme={theme} compact={compact} view={view} className="relative overflow-hidden">
       <div
         aria-hidden
         className="pointer-events-none absolute -top-40 right-[-10%] h-[520px] w-[720px] opacity-40 blur-3xl"

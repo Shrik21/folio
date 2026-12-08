@@ -25,7 +25,7 @@ export function SplitTemplate({ view, compact, idPrefix, theme }: TemplateProps)
   const sectionTitle = "t-display text-2xl font-semibold tracking-tight @2xl:text-3xl";
 
   return (
-    <TemplateRoot theme={theme} compact={compact}>
+    <TemplateRoot theme={theme} compact={compact} view={view}>
       <div className="@4xl:grid @4xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <aside
           id={id("intro")}

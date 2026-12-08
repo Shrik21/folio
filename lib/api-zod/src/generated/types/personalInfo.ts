@@ -11,6 +11,8 @@ export interface PersonalInfo {
   headline: string;
   email: string;
   phone: string;
+  /** Optional WhatsApp number. The phone is used when this is empty. */
+  whatsapp?: string;
   location: string;
   summary: string;
   /** @nullable */

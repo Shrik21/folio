@@ -46,7 +46,7 @@ export function DeveloperTemplate({ view, compact, idPrefix, theme }: TemplatePr
   ].filter(([, value]) => value);
 
   return (
-    <TemplateRoot theme={theme} compact={compact}>
+    <TemplateRoot theme={theme} compact={compact} view={view}>
       <div className="mx-auto max-w-5xl px-5 @2xl:px-10">
         <header className="t-border t-mono flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b py-5 text-sm">
           <a href={`#${id("intro")}`}>

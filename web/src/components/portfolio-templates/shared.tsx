@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { whatsappHref } from "@/lib/contact";
 import { mapPortfolioForRenderer, safeHttpUrl } from "@/lib/portfolio-map";
 import type { TemplateTheme } from "@/lib/template-catalog";
 import { cn } from "@/lib/utils";
 import { templateFontVariables } from "./fonts";
+import { TemplateStage } from "./motion";
 import "./templates.css";
 
 export type PortfolioView = ReturnType<typeof mapPortfolioForRenderer>;
@@ -101,8 +103,42 @@ export function MadeWithFolio({ className }: { className?: string }) {
   );
 }
 
+/** WhatsApp and email actions. Each one is omitted when its data is missing. */
+export function ContactActions({ view, className }: { view: PortfolioView; className?: string }) {
+  const email = validEmail(view.email);
+  const whatsapp = whatsappHref(view.whatsapp, view.phone);
+  if (!email && !whatsapp) return null;
+  return (
+    <div className={cn("mx-auto flex max-w-5xl flex-wrap gap-3 px-5 pt-2 pb-10", className)}>
+      {whatsapp ? (
+        <a className="t-button" href={whatsapp} target="_blank" rel="noopener noreferrer">
+          WhatsApp
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      ) : null}
+      {email ? (
+        <a className="t-button-ghost" href={`mailto:${email}`}>
+          Email
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
 /** Applies a template's palette and typography as CSS variables. */
-export function TemplateRoot({ theme, compact, className, children }: { theme: TemplateTheme; compact: boolean; className?: string; children: ReactNode }) {
+export function TemplateRoot({
+  theme,
+  compact,
+  className,
+  children,
+  view,
+}: {
+  theme: TemplateTheme;
+  compact: boolean;
+  className?: string;
+  children: ReactNode;
+  view?: PortfolioView;
+}) {
   const vars = {
     "--t-bg": theme.bg,
     "--t-surface": theme.surface,
@@ -122,9 +158,10 @@ export function TemplateRoot({ theme, compact, className, children }: { theme: T
     "--t-radius": theme.radius,
   } as CSSProperties;
   return (
-    <div style={vars} className={cn(templateFontVariables, "@container t-bg t-body t-text antialiased", !compact && "min-h-dvh", className)}>
+    <TemplateStage style={vars} className={cn(templateFontVariables, "relative overflow-hidden @container t-bg t-body t-text antialiased", !compact && "min-h-dvh", className)}>
       {children}
-    </div>
+      {view ? <ContactActions view={view} /> : null}
+    </TemplateStage>
   );
 }
 

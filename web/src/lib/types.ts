@@ -5,6 +5,8 @@ export type PersonalInfo = {
   headline: string;
   email: string;
   phone: string;
+  /** Optional. Used for the WhatsApp button when set; otherwise the phone number is used. */
+  whatsapp?: string;
   location: string;
   summary: string;
   avatar?: string | null;
@@ -91,6 +93,7 @@ export const blankContent = (): PortfolioContent => ({
     headline: "",
     email: "",
     phone: "",
+    whatsapp: "",
     location: "",
     summary: "",
     avatar: null,

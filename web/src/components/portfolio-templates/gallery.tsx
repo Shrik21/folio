@@ -25,7 +25,7 @@ export function GalleryTemplate({ view, compact, idPrefix, theme }: TemplateProp
   const sectionTitle = "t-display text-2xl font-semibold tracking-tight @2xl:text-3xl";
 
   return (
-    <TemplateRoot theme={theme} compact={compact}>
+    <TemplateRoot theme={theme} compact={compact} view={view}>
       <div className="mx-auto max-w-6xl px-5 @2xl:px-10">
         <header className="flex flex-wrap items-center justify-between gap-4 py-6">
           <a href={`#${id("intro")}`} className="t-display text-lg font-semibold tracking-tight">

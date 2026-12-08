@@ -357,6 +357,7 @@ components:
         headline: { type: string }
         email: { type: string }
         phone: { type: string }
+        whatsapp: { type: string }
         location: { type: string }
         summary: { type: string }
         avatar: { type: ["string", "null"] }

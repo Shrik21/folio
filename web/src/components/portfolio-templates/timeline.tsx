@@ -29,7 +29,7 @@ export function TimelineTemplate({ view, compact, idPrefix, theme }: TemplatePro
   ];
 
   return (
-    <TemplateRoot theme={theme} compact={compact}>
+    <TemplateRoot theme={theme} compact={compact} view={view}>
       <div className="mx-auto max-w-5xl px-5 @2xl:px-10">
         <section id={id("intro")} className="flex flex-col items-center pt-14 pb-10 text-center @3xl:pt-20">
           <div className="rounded-full p-1.5" style={{ background: "conic-gradient(from 180deg, var(--t-accent), var(--t-highlight), var(--t-accent))" }}>
