@@ -1,0 +1,264 @@
+.root {
+  --ink: #142033;
+  --muted: #5c6573;
+  --line: #e3dcd0;
+  --paper: #f7f4ef;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Libre Franklin", "Avenir Next", sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.band {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.bandInner,
+.wrap {
+  width: min(980px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.bandInner {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  min-height: 72px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.band nav {
+  display: flex;
+  gap: 20px;
+}
+
+.band a {
+  text-decoration: none;
+}
+
+.band a:hover {
+  color: #e6d3b0;
+}
+
+.wrap {
+  padding-bottom: 80px;
+}
+
+.hero {
+  padding: 72px 0 12px;
+  text-align: center;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.root h1 {
+  margin: 14px 0 0;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: clamp(3rem, 6vw, 5.4rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+.rule {
+  width: 56px;
+  height: 1px;
+  margin: 22px auto;
+  background: var(--accent);
+}
+
+.deck,
+.summary {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.deck {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 1.45rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.summary {
+  margin-top: 16px;
+  color: var(--muted);
+}
+
+.mail {
+  display: inline-block;
+  margin-top: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent);
+}
+
+.section {
+  margin-top: 64px;
+}
+
+.section h2 {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.jobs,
+.schools {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.job {
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.job h3 {
+  margin: 0;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 560;
+}
+
+.where {
+  margin: 6px 0 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.when,
+.copy {
+  margin: 8px auto 0;
+  max-width: 40rem;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.card {
+  border: 1px solid var(--line);
+  padding: 22px;
+  background: #fffdf9;
+}
+
+.card h3 {
+  margin: 8px 0 0;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 1.45rem;
+}
+
+.num {
+  margin: 0;
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+
+.links {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.links a {
+  text-decoration: none;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skills li {
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.contact {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 56px;
+  padding: 36px 20px;
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.contact h2 {
+  margin: 0;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 2.4rem;
+  font-weight: 560;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.contact a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.contact a:hover,
+.links a:hover,
+.mail:hover {
+  color: var(--accent);
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .bandInner,
+  .grid,
+  .footer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero,
+  .section h2,
+  .job {
+    text-align: left;
+  }
+
+  .rule {
+    margin-left: 0;
+  }
+}
