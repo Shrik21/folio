@@ -1,4 +1,4 @@
-allowBuilds:
-  esbuild: true
-  sharp: false
-  unrs-resolver: false
+# Workspace root for this directory. Without this file, pnpm walks up
+# to the repository workspace, which does not include web/.
+packages:
+  - "."

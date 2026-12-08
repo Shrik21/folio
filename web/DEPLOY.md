@@ -13,7 +13,7 @@ This directory is the Next.js app. Vercel should build it from Git with the repo
 | Output Directory | leave empty (Next.js default) |
 | Node.js | 22.x |
 
-`pnpm build` runs `next build`. The included `pnpm-lock.yaml` is the lockfile for this directory. `web/pnpm-workspace.yaml` keeps the install inside `web/` so it does not join the repository workspace at the root.
+`pnpm build` runs `next build`. The included `pnpm-lock.yaml` is the lockfile for this directory. `web/package.json` pins `packageManager` to pnpm 10.34.9 so Corepack does not download a newer major. `web/pnpm-workspace.yaml` lists `packages: ["."]` and keeps the install inside `web/` so it does not join the repository workspace at the root. `web/vercel.json` sets the Next.js install and build commands for this directory; the repository-root `vercel.json` belongs to a different frontend.
 
 ## Environment variables
 
