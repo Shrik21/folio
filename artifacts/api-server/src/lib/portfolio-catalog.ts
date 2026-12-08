@@ -1,9 +1,16 @@
+export type TemplateTier = "free" | "premium";
+
 export type PortfolioTemplate = {
   id: string;
   name: string;
   category: string;
   description: string;
+  /** Blocks publishing until billing exists. See publicationError. */
   premium: boolean;
+  /** Picker flag. Matches `premium` for built-in designs. */
+  isPremium?: boolean;
+  /** Catalog tier. The free render variant of a premium design is separate. */
+  tier?: TemplateTier;
   accent: string;
   layout: string;
   recommendedFor?: string[];
@@ -253,15 +260,17 @@ export const portfolioTemplates: PortfolioTemplate[] = [
     layout: "editorial",
     recommendedFor: ["Lawyer","Paralegal","Compliance Officer"],
   },
-  // Premium drafts. Visuals live in /premium-templates. Keep ids in sync with
-  // premium-templates/src/catalog.ts. `premium: true` blocks publishing until
-  // publicationDecision() replaces the blanket check in portfolio-access.ts.
+  // Premium drafts. Visuals live in premium-templates/. Keep ids, premium,
+  // isPremium, and tier in sync with premium-templates/src/catalog.ts.
+  // publicationError still returns 402 for every premium id.
   {
     id: "meridian",
     name: "Meridian",
     category: "Writing & Content",
     description: "A magazine masthead in ivory and copper, with a feature story and a quiet colophon.",
     premium: true,
+    isPremium: true,
+    tier: "premium",
     accent: "#8c3f24",
     layout: "meridian",
     recommendedFor: ["Writer","Brand Designer","Editor"],
@@ -272,6 +281,8 @@ export const portfolioTemplates: PortfolioTemplate[] = [
     category: "Design & Creative",
     description: "A dark studio rail and a mosaic of project plates for visual work.",
     premium: true,
+    isPremium: true,
+    tier: "premium",
     accent: "#d6ef4a",
     layout: "atelier",
     recommendedFor: ["Designer","Art Director","Photographer"],
@@ -282,6 +293,8 @@ export const portfolioTemplates: PortfolioTemplate[] = [
     category: "Software Engineering",
     description: "A night reading room for engineers: serif headlines and dossier projects, without a terminal costume.",
     premium: true,
+    isPremium: true,
+    tier: "premium",
     accent: "#9ec1ff",
     layout: "nocturne",
     recommendedFor: ["Staff Engineer","Software Developer","Engineering Manager"],
@@ -292,6 +305,8 @@ export const portfolioTemplates: PortfolioTemplate[] = [
     category: "Business & Consulting",
     description: "An executive page in navy and champagne, with the career narrative ahead of the project list.",
     premium: true,
+    isPremium: true,
+    tier: "premium",
     accent: "#6b4e2a",
     layout: "vanguard",
     recommendedFor: ["Consultant","Executive","Product Manager"],
@@ -302,6 +317,8 @@ export const portfolioTemplates: PortfolioTemplate[] = [
     category: "Design & Creative",
     description: "A warm bento of paper tiles for product designers who want light, not noise.",
     premium: true,
+    isPremium: true,
+    tier: "premium",
     accent: "#9a3412",
     layout: "lumen",
     recommendedFor: ["Product Designer","UI/UX Designer","Design Engineer"],

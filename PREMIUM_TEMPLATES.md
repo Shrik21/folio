@@ -10,7 +10,7 @@ The live app at [folio-seven-delta.vercel.app](https://folio-seven-delta.vercel.
 
 This repo does not contain the Next.js template components. `artifacts/portfolio-builder` is the older Vite app. Its public page (`PortfolioCanvas`) only switches among three looks: clean, developer, and bento. The 24 live layouts are not implemented there.
 
-These drafts live in `premium-templates/` as Next.js-compatible React components (CSS modules, no Vite-only APIs, no router). The same five ids are reserved in the API catalog with `premium: true`. Publishing is still blocked for every premium id by `publicationError` in `artifacts/api-server/src/lib/portfolio-access.ts`, which returns 402. That blanket check stays until a verified webhook writes an entitlement. Do not deploy the catalog change by itself: the live Next picker would list designs it does not yet render.
+These drafts live in `premium-templates/` as Next.js-compatible React components (CSS modules, no Vite-only APIs, no router). The same five ids are in the API catalog (`portfolio-catalog.ts`) and in `GET /api/templates` (`listAllTemplates`), with `premium: true`, `isPremium: true`, and `tier: "premium"`. Publishing is still blocked for every premium id by `publicationError` in `artifacts/api-server/src/lib/portfolio-access.ts`, which returns 402. That blanket check stays until a verified webhook writes an entitlement. The live Next app lists whatever that endpoint returns, then draws a preview from its own layout components. These five layouts are not among those components, so the cards can appear while the preview and `/p/:slug` still need the Next.js source. The API does not render `/p/:slug`; `POST /api/templates/:id/render` only fills uploaded HTML bundles.
 
 ## Preview
 
