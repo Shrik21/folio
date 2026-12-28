@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Fraunces, Inter, Outfit } from "next/font/google";
 import { AuthProvider } from "@/lib/auth-client";
 import { ThemeProvider } from "@/components/theme-provider";
 import { originUrl, siteConfig } from "@/lib/utils";
@@ -11,7 +11,13 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const display = Bricolage_Grotesque({
+const outfit = Outfit({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-outfit",
+});
+
+const display = Fraunces({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-display-face",
@@ -33,7 +39,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${display.variable} h-full`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${outfit.variable} ${display.variable} h-full`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="min-h-full flex flex-col bg-background font-sans text-foreground antialiased">
         <ThemeProvider>
           <AuthProvider>{children}</AuthProvider>

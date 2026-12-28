@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BarChart3, Check, EyeOff, FileText, Link2, MoonStar, Plus, Search, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Plus, Sparkles } from "lucide-react";
 import { JsonLd } from "@/components/json-ld";
 import { pageMetadata } from "@/lib/metadata";
 import { faqPageSchema, organizationSchema, websiteSchema } from "@/lib/structured-data";
@@ -11,6 +11,7 @@ import { CtaBand, FaqList, enterDelay as delay, sectionTitleClass as sectionTitl
 import { samplePersonas, showcasePersona, toSamplePortfolio } from "@/components/marketing/sample-data";
 import { ScaledPreview } from "@/components/marketing/scaled-preview";
 import { PortfolioRenderer } from "@/components/portfolio-renderer";
+import { FeatureArt, HeroAtmosphere, TemplateCardWash, WorkflowArt } from "@/components/graphics";
 import { findTemplate, groupLabels, templateCatalog, type CatalogTemplate } from "@/lib/template-catalog";
 import "@/components/home/home.css";
 
@@ -30,7 +31,7 @@ const studioCount = templateCount - freeCount;
 const groupCount = (group: "technical" | "non-technical") => templateCatalog.filter((template) => template.groups.includes(group)).length;
 
 /** A spread across fields and plans; the gallery has the rest. */
-const featuredTemplates = ["clean-professional", "developer-command-center", "editorial", "cloud-console", "bold-studio", "care-team"]
+const featuredTemplates = ["clean-professional", "meridian", "atelier", "nocturne", "lumen", "vanguard"]
   .map((id) => findTemplate(id))
   .filter((template): template is CatalogTemplate => Boolean(template));
 
@@ -39,21 +40,25 @@ const steps = [
     title: "Bring the resume you already have",
     body: "Upload a PDF or DOCX, or start from a blank form if you prefer to write from scratch.",
     detail: "PDF or DOCX · or type it in",
+    art: <WorkflowArt step={1} />,
   },
   {
     title: "AI drafts the first version",
     body: "Folio reads your file and fills in your introduction, roles, projects, and skills, using only what is written in it. If AI is unavailable, a simpler local parser fills in the basics so you are never stuck.",
     detail: "Every extracted field is yours to review",
+    art: <WorkflowArt step={2} />,
   },
   {
     title: "Refine it and choose a design",
     body: "Rewrite anything, tell Folio what the portfolio is for, and preview each template with your own content, not placeholder text.",
     detail: "Nothing goes live until you publish",
+    art: <WorkflowArt step={3} />,
   },
   {
     title: "Publish one link",
     body: "Your portfolio goes live at a clean address you can put on applications, email signatures, and profiles. Edit it later or unpublish in one click.",
     detail: "/p/your-name",
+    art: <WorkflowArt step={4} />,
   },
 ];
 
@@ -93,7 +98,10 @@ export default function HomePage() {
       {/* ============================ HERO ============================ */}
       <section className="relative isolate" aria-labelledby="hero-title">
         <div className="hero-bg" aria-hidden />
-        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-10 lg:px-8 xl:gap-14 lg:pt-20 lg:pb-24">
+        <div className="hero-art" aria-hidden>
+          <HeroAtmosphere />
+        </div>
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-10 px-4 pt-10 pb-14 sm:gap-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-10 lg:px-8 xl:gap-14 lg:pt-20 lg:pb-24">
           <div className="max-w-xl">
             <p
               className="enter inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 py-1 pr-3 pl-1 text-[13px] text-muted backdrop-blur"
@@ -106,7 +114,7 @@ export default function HomePage() {
             </p>
             <h1
               id="hero-title"
-              className="enter mt-6 font-display text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[3.6rem] xl:text-[4.25rem]"
+              className="enter mt-6 font-display text-[2.35rem] leading-[1.04] font-semibold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[3.6rem] xl:text-[4.25rem]"
               style={delay(80)}
             >
               Your resume, rebuilt as a portfolio <span className="ink">worth opening.</span>
@@ -187,10 +195,11 @@ export default function HomePage() {
             {featuredTemplates.map((template, index) => (
               <Reveal key={template.id} delay={(index % 3) * 90}>
                 {/* Plain container + stretched link: the preview holds real links, and links can't nest. */}
-                <div className="tpl-card lift group relative h-full overflow-hidden rounded-2xl border border-border bg-surface">
-                  <div className="relative h-64 overflow-hidden border-b border-border bg-background p-3 sm:h-72">
+                <div className="tpl-card lift group relative h-full overflow-hidden rounded-[1.4rem] border border-border bg-surface shadow-[var(--shadow-card)]">
+                  <div className="tpl-stage relative h-64 overflow-hidden border-b border-border p-3 sm:h-72" style={{ ["--tpl-accent" as string]: template.accent }}>
+                    <TemplateCardWash accent={template.accent} />
                     {/* The real template, scaled down from desktop width: what you see is what you get. */}
-                    <div className="tpl-frame h-full overflow-hidden rounded-lg shadow-[var(--shadow-card)]">
+                    <div className="tpl-frame relative z-[1] h-full overflow-hidden rounded-xl shadow-[var(--shadow-float)] ring-1 ring-black/5">
                       <ScaledPreview className="h-full">
                         <PortfolioRenderer portfolio={toSamplePortfolio(showcasePersona(template.id), template.id)} compact idPrefix={`home-${template.id}-`} />
                       </ScaledPreview>
@@ -282,7 +291,9 @@ export default function HomePage() {
             <article className="spotlight lift overflow-hidden rounded-2xl border border-border bg-surface p-6 sm:p-8 md:col-span-4">
               <div className="flex h-full flex-col gap-8 sm:flex-row sm:items-center">
                 <div className="flex-1">
-                  <FileText className="h-6 w-6 text-accent" aria-hidden />
+                  <div className="h-24 w-40">
+                    <FeatureArt kind="resume" />
+                  </div>
                   <h3 className="mt-4 text-xl font-semibold tracking-tight">Reads the resume you already have</h3>
                   <p className="mt-2 max-w-md text-[15px] leading-7 text-muted">
                     Drop in a PDF or DOCX and get structured, editable sections, with warnings on anything worth double-checking.
@@ -310,7 +321,9 @@ export default function HomePage() {
             </article>
 
             <article className="spotlight lift rounded-2xl border border-border bg-surface p-6 sm:p-8 md:col-span-2">
-              <Link2 className="h-6 w-6 text-accent" aria-hidden />
+              <div className="h-20">
+                <FeatureArt kind="link" />
+              </div>
               <h3 className="mt-4 text-xl font-semibold tracking-tight">One link to share</h3>
               <p className="mt-2 text-[15px] leading-7 text-muted">A stable address that survives every edit.</p>
               <p className="mt-5 truncate rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm">
@@ -319,13 +332,17 @@ export default function HomePage() {
             </article>
 
             <article className="spotlight lift rounded-2xl border border-border bg-surface p-6 sm:p-8 md:col-span-2">
-              <EyeOff className="h-6 w-6 text-accent" aria-hidden />
+              <div className="h-20">
+                <FeatureArt kind="private" />
+              </div>
               <h3 className="mt-4 text-xl font-semibold tracking-tight">Private until you publish</h3>
               <p className="mt-2 text-[15px] leading-7 text-muted">Drafts are never shown to visitors. Unpublish whenever you need to.</p>
             </article>
 
             <article className="spotlight lift rounded-2xl border border-border bg-surface p-6 sm:p-8 md:col-span-2">
-              <Search className="h-6 w-6 text-accent" aria-hidden />
+              <div className="h-20">
+                <FeatureArt kind="search" />
+              </div>
               <h3 className="mt-4 text-xl font-semibold tracking-tight">Built to be found</h3>
               <p className="mt-2 text-[15px] leading-7 text-muted">
                 Published pages ship with titles, social previews, and structured data for search engines.
@@ -333,7 +350,9 @@ export default function HomePage() {
             </article>
 
             <article className="spotlight lift rounded-2xl border border-border bg-surface p-6 sm:p-8 md:col-span-2">
-              <BarChart3 className="h-6 w-6 text-accent" aria-hidden />
+              <div className="h-20">
+                <FeatureArt kind="views" />
+              </div>
               <h3 className="mt-4 text-xl font-semibold tracking-tight">Simple view counts</h3>
               <p className="mt-2 text-[15px] leading-7 text-muted">See how often your portfolio is opened, right from your dashboard.</p>
             </article>
@@ -341,17 +360,19 @@ export default function HomePage() {
             <article className="spotlight lift overflow-hidden rounded-2xl border border-border bg-surface md:col-span-6">
               <div className="grid grid-cols-1 items-center gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
                 <div>
-                  <MoonStar className="h-6 w-6 text-accent" aria-hidden />
+                  <div className="h-20 w-36">
+                    <FeatureArt kind="theme" />
+                  </div>
                   <h3 className="mt-4 text-xl font-semibold tracking-tight">Light and dark, both designed</h3>
                   <p className="mt-2 max-w-md text-[15px] leading-7 text-muted">
                     Folio follows your system preference, or you can pick a theme yourself. Templates keep their own character either way.
                   </p>
                 </div>
-                <div className="grid grid-cols-2 gap-3" aria-hidden>
-                  <div className="h-44 overflow-hidden rounded-xl border border-border">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-hidden>
+                  <div className="h-52 overflow-hidden rounded-xl border border-border sm:h-44">
                     <MiniPortfolio persona={samplePersonas[2]} kind="clean" />
                   </div>
-                  <div className="h-44 overflow-hidden rounded-xl border border-border">
+                  <div className="h-52 overflow-hidden rounded-xl border border-border sm:h-44">
                     <MiniPortfolio persona={samplePersonas[0]} kind="developer" />
                   </div>
                 </div>

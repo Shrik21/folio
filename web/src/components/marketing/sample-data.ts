@@ -387,6 +387,11 @@ const showcaseByTemplate: Record<string, string> = {
   "care-team": "nurse",
   impact: "policy",
   counsel: "lawyer",
+  meridian: "writer",
+  atelier: "designer",
+  nocturne: "developer",
+  vanguard: "consultant",
+  lumen: "designer",
 };
 
 export function showcasePersona(templateId: string): SamplePersona {

@@ -132,7 +132,7 @@ export function CtaBand({
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/signup"
-                className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 text-[15px] font-semibold text-[#0d1222]"
+                className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 text-[15px] font-semibold text-[#1c1712]"
               >
                 Build my portfolio <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>

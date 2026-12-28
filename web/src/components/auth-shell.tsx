@@ -5,6 +5,7 @@ import { PortfolioRenderer } from "@/components/portfolio-renderer";
 import { ScaledPreview } from "@/components/marketing/scaled-preview";
 import { showcasePersona, toSamplePortfolio } from "@/components/marketing/sample-data";
 import { templateCatalog } from "@/lib/template-catalog";
+import { FolioMark } from "@/components/folio-mark";
 import "@/components/marketing/marketing.css";
 
 const showcase = ["executive", "neural", "care-team"];
@@ -16,8 +17,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <main id="main-content" className="flex min-h-dvh flex-col px-5 py-6 sm:px-10">
         <Link href="/" className="inline-flex w-fit items-center gap-2 text-xl font-semibold tracking-tight" aria-label="Folio home">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-foreground font-display text-[15px] font-bold text-background" aria-hidden>
-            f
+          <span className="text-foreground" aria-hidden>
+            <FolioMark />
           </span>
           <span className="font-display">
             folio<span className="text-accent">.</span>

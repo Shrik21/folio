@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Check, Compass, LayoutTemplate, Rocket, Upload, UserRound, X } from "lucide-react";
+import { FolioMark } from "@/components/folio-mark";
 import { cn } from "@/lib/utils";
 import "@/components/marketing/marketing.css";
 
@@ -40,8 +41,8 @@ export function OnboardingShell({
       <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="inline-flex items-center gap-2 text-lg font-semibold" aria-label="Folio home">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-foreground font-display text-[15px] font-bold text-background" aria-hidden>
-              f
+            <span className="text-foreground" aria-hidden>
+              <FolioMark />
             </span>
             <span className="hidden font-display sm:inline">
               folio<span className="text-accent">.</span>

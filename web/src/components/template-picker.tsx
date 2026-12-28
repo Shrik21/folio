@@ -7,6 +7,7 @@ import { ScaledPreview } from "@/components/marketing/scaled-preview";
 import { groupLabels, templateCategories, type CatalogTemplate, type TemplateGroup } from "@/lib/template-catalog";
 import type { PortfolioContent } from "@/lib/types";
 import { recommendTemplates } from "@/lib/use-templates";
+import { TemplateCardWash } from "@/components/graphics";
 import { cn } from "@/lib/utils";
 
 type Tab = "recommended" | TemplateGroup | "all";
@@ -124,7 +125,7 @@ export function TemplatePicker({
                 <label
                   key={template.id}
                   className={cn(
-                    "group relative block cursor-pointer overflow-hidden rounded-2xl border bg-surface transition-[box-shadow,border-color,transform] duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--accent)]",
+                    "group relative block cursor-pointer overflow-hidden rounded-[1.3rem] border bg-surface shadow-[var(--shadow-card)] transition-[box-shadow,border-color,transform] duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--accent)]",
                     isSelected ? "border-accent shadow-[var(--shadow-float)] ring-2 ring-accent" : "border-border hover:-translate-y-0.5 hover:shadow-[var(--shadow-card)]",
                     disabled && "cursor-not-allowed opacity-60",
                   )}
@@ -138,9 +139,10 @@ export function TemplatePicker({
                     onChange={() => onSelect(template.id)}
                     className="sr-only"
                   />
-                  <div className="relative border-b border-border bg-background p-2">
-                    <div className="overflow-hidden rounded-lg border border-border">
-                      <ScaledPreview className="h-[190px]">
+                  <div className="tpl-stage relative border-b border-border p-2.5" style={{ ["--tpl-accent" as string]: template.accent }}>
+                    <TemplateCardWash accent={template.accent} />
+                    <div className="relative z-[1] overflow-hidden rounded-xl border border-border/80 shadow-[var(--shadow-card)]">
+                      <ScaledPreview className="h-[190px] sm:h-[210px]">
                         <PortfolioRenderer portfolio={{ templateId: template.id, profession, content }} template={template} compact idPrefix={`pick-${template.id}-`} />
                       </ScaledPreview>
                     </div>

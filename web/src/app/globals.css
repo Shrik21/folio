@@ -1,64 +1,63 @@
 @import "tailwindcss";
 
 /* ================================================================
-   LIGHT THEME (default)
+   LIGHT THEME — warm paper, ink type, copper accent
    ================================================================ */
 :root {
   color-scheme: light;
-  --background: #f7f8fb;
-  --foreground: #14213d;
-  --surface: #ffffff;
-  --surface-raised: #ffffff;
-  --border: #e2e5ec;
-  --muted: #6b7594;
-  --accent: #335cff;
-  --accent-muted: #eef2ff;
-  --input-bg: #ffffff;
-  --input-border: #d1d5e0;
+  --background: #f4efe6;
+  --foreground: #1c1712;
+  --surface: #fffdf8;
+  --surface-raised: #fffaf2;
+  --border: #e4d9c8;
+  --muted: #6d6458;
+  --accent: #b45309;
+  --accent-muted: #f3e4d2;
+  --input-bg: #fffdf8;
+  --input-border: #d8ccba;
   --error-bg: #fef2f2;
   --error-text: #991b1b;
-  --success-bg: #f0fdf4;
+  --success-bg: #ecfdf3;
   --success-text: #166534;
-  --sidebar-bg: #0f172a;
-  --sidebar-text: #e2e8f0;
-  --sidebar-muted: #94a3b8;
-  --sidebar-hover: #1e293b;
-  --sidebar-active: #335cff;
-  --highlight: rgba(255, 196, 61, 0.45);
-  --glow: rgba(51, 92, 255, 0.16);
-  --shadow-card: 0 1px 2px rgba(20, 33, 61, 0.04), 0 4px 16px -6px rgba(20, 33, 61, 0.08);
-  --shadow-float: 0 1px 2px rgba(20, 33, 61, 0.05), 0 24px 60px -20px rgba(20, 33, 61, 0.22);
+  --sidebar-bg: #1c1712;
+  --sidebar-text: #f4efe6;
+  --sidebar-muted: #c4b8a6;
+  --sidebar-hover: #2a241c;
+  --sidebar-active: #e8a06a;
+  --highlight: rgba(232, 160, 106, 0.42);
+  --glow: rgba(180, 83, 9, 0.16);
+  --shadow-card: 0 1px 2px rgba(28, 23, 18, 0.05), 0 10px 28px -12px rgba(28, 23, 18, 0.16);
+  --shadow-float: 0 1px 2px rgba(28, 23, 18, 0.06), 0 28px 70px -24px rgba(28, 23, 18, 0.28);
 }
 
 /* ================================================================
-   DARK THEME
-   Navy-charcoal background with restrained blue/amber accents
+   DARK THEME — warm charcoal with copper light
    ================================================================ */
 .dark {
   color-scheme: dark;
-  --background: #0f1219;
-  --foreground: #e8eaf0;
-  --surface: #171c28;
-  --surface-raised: #1e2433;
-  --border: #2a3042;
-  --muted: #8b92a8;
-  --accent: #6b8aff;
-  --accent-muted: #1e2844;
-  --input-bg: #171c28;
-  --input-border: #2a3042;
+  --background: #14110e;
+  --foreground: #f4efe6;
+  --surface: #1d1915;
+  --surface-raised: #26211b;
+  --border: #3a3228;
+  --muted: #b3a898;
+  --accent: #e8a06a;
+  --accent-muted: #3a2a1c;
+  --input-bg: #1d1915;
+  --input-border: #3a3228;
   --error-bg: #2d1515;
   --error-text: #fca5a5;
   --success-bg: #14261a;
   --success-text: #86efac;
-  --sidebar-bg: #0b0e14;
-  --sidebar-text: #e2e8f0;
-  --sidebar-muted: #6b7594;
-  --sidebar-hover: #151a26;
-  --sidebar-active: #6b8aff;
-  --highlight: rgba(250, 184, 52, 0.55);
-  --glow: rgba(107, 138, 255, 0.18);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.5);
-  --shadow-float: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 30px 80px -24px rgba(0, 0, 0, 0.75);
+  --sidebar-bg: #100e0b;
+  --sidebar-text: #f4efe6;
+  --sidebar-muted: #b3a898;
+  --sidebar-hover: #1d1915;
+  --sidebar-active: #e8a06a;
+  --highlight: rgba(232, 160, 106, 0.38);
+  --glow: rgba(232, 160, 106, 0.18);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 28px -14px rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 32px 80px -24px rgba(0, 0, 0, 0.78);
 }
 
 /* ================================================================
@@ -84,8 +83,8 @@
   --color-sidebar-muted: var(--sidebar-muted);
   --color-sidebar-hover: var(--sidebar-hover);
   --color-sidebar-active: var(--sidebar-active);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display-face), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-outfit), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ================================================================
@@ -97,7 +96,9 @@ html {
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(1400px 720px at 100% -20%, color-mix(in oklab, var(--accent) 8%, transparent), transparent 72%),
+    var(--background);
   color: var(--foreground);
   min-width: 320px;
 }

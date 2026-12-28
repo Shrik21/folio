@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FolioMark } from "@/components/folio-mark";
 
 const columns = [
   {
@@ -42,8 +43,8 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
         <div>
           <Link href="/" className="inline-flex items-center gap-2 text-xl font-semibold tracking-tight" aria-label="Folio home">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-foreground font-display text-[15px] font-bold text-background" aria-hidden>
-              f
+            <span className="text-foreground" aria-hidden>
+              <FolioMark />
             </span>
             <span className="font-display">
               folio<span className="text-accent">.</span>

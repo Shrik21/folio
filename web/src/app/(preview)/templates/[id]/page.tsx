@@ -31,29 +31,31 @@ export default async function TemplatePreviewPage({ params, searchParams }: Prop
     <>
       {/* Pinned on larger screens; on phones it scrolls away so the template gets the whole screen. */}
       <header className="z-50 border-b border-border bg-background/85 backdrop-blur-xl backdrop-saturate-150 sm:sticky sm:top-0">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-3 sm:px-6 lg:px-8">
-          <Link
-            href="/templates"
-            className="group inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden /> All templates
-          </Link>
-          <span className="hidden h-5 w-px bg-border sm:block" aria-hidden />
-          <p className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-            <span className="truncate font-semibold">{template.name}</span>
-            <span
-              className={
-                template.premium
-                  ? "shrink-0 rounded-full border border-border px-2 py-0.5 text-[11px] font-medium text-muted"
-                  : "shrink-0 rounded-full bg-success-bg px-2 py-0.5 text-[11px] font-medium text-success-text"
-              }
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <Link
+              href="/templates"
+              className="group inline-flex min-h-10 shrink-0 items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-foreground"
             >
-              {template.premium ? "Studio preview" : "Free to publish"}
-            </span>
-          </p>
+              <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden /> All templates
+            </Link>
+            <span className="hidden h-5 w-px bg-border sm:block" aria-hidden />
+            <p className="flex min-w-0 items-center gap-2 text-sm">
+              <span className="truncate font-semibold">{template.name}</span>
+              <span
+                className={
+                  template.premium
+                    ? "shrink-0 rounded-full border border-border px-2 py-0.5 text-[11px] font-medium text-muted"
+                    : "shrink-0 rounded-full bg-success-bg px-2 py-0.5 text-[11px] font-medium text-success-text"
+                }
+              >
+                {template.premium ? "Studio preview" : "Free to publish"}
+              </span>
+            </p>
+          </div>
           <UseTemplateLink
             templateId={template.id}
-            className="btn-primary inline-flex min-h-10 items-center gap-2 rounded-lg bg-foreground px-4 text-sm font-semibold text-background"
+            className="btn-primary inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-foreground px-4 text-sm font-semibold text-background sm:w-auto"
           >
             {template.premium ? "Preview with my resume" : "Use this template"} <ArrowRight className="h-4 w-4" aria-hidden />
           </UseTemplateLink>

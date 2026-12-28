@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { BarChart3, ExternalLink, FileUp, Globe, LayoutDashboard, LayoutTemplate, Link2, LogOut, Palette, PencilLine, Settings } from "lucide-react";
 import { StatusPill } from "@/components/dashboard-ui";
+import { FolioMark } from "@/components/folio-mark";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { useAuth } from "@/lib/auth-client";
 import { usePortfolio } from "@/lib/portfolio-context";
@@ -66,8 +67,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <aside className="hidden border-r border-border bg-surface lg:flex lg:h-dvh lg:flex-col lg:sticky lg:top-0">
         <div className="px-5 py-5">
           <Link href="/" className="inline-flex items-center gap-2 text-lg font-semibold" aria-label="Folio home">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-foreground font-display text-[15px] font-bold text-background" aria-hidden>
-              f
+            <span className="text-foreground" aria-hidden>
+              <FolioMark />
             </span>
             <span className="font-display">
               folio<span className="text-accent">.</span>
@@ -125,8 +126,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur-xl">
           <div className="flex min-h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
             <div className="flex min-w-0 items-center gap-3">
-              <Link href="/" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-foreground font-display text-[15px] font-bold text-background lg:hidden" aria-label="Folio home">
-                f
+              <Link href="/" className="grid h-8 w-8 shrink-0 place-items-center text-foreground lg:hidden" aria-label="Folio home">
+                <FolioMark />
               </Link>
               <p className="truncate text-sm font-semibold">{current.label}</p>
               {portfolio ? <StatusPill published={live} /> : null}

@@ -8,12 +8,13 @@ import { UseTemplateLink } from "@/components/marketing/use-template-link";
 import { findPersona, samplePersonas, toSamplePortfolio } from "@/components/marketing/sample-data";
 import { loadTemplates } from "@/components/marketing/template-catalog";
 import { CtaBand, PageHero } from "@/components/marketing/sections";
+import { TemplateCardWash } from "@/components/graphics";
 import { cn } from "@/lib/utils";
 
 export const metadata = pageMetadata({
   title: "Portfolio templates",
   description:
-    "24 portfolio templates in technical and non-technical categories, from developer and data science to design, education, healthcare, and law. 13 are free to publish.",
+    "Portfolio templates in technical and non-technical categories, from developer and data science to design, education, healthcare, and law. Free designs can be published today.",
   path: "/templates",
 });
 
@@ -155,11 +156,12 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
               const previewHref = `/templates/${template.id}${chosen ? `?as=${chosen.id}` : ""}`;
               return (
                 <li key={template.id}>
-                  <article aria-labelledby={`tpl-${template.id}`} className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-shadow hover:shadow-[var(--shadow-float)]">
+                  <article aria-labelledby={`tpl-${template.id}`} className="flex h-full flex-col overflow-hidden rounded-[1.4rem] border border-border bg-surface shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-float)]">
                     {/* Plain container + stretched link: the preview holds real links, and links can't nest. */}
-                    <div className="tpl-card group relative border-b border-border bg-background p-3">
-                      <div className="tpl-frame overflow-hidden rounded-lg border border-border shadow-[var(--shadow-card)]">
-                        <ScaledPreview className="h-[240px]">
+                    <div className="tpl-card tpl-stage group relative border-b border-border p-3 sm:p-4" style={{ ["--tpl-accent" as string]: template.accent }}>
+                      <TemplateCardWash accent={template.accent} />
+                      <div className="tpl-frame relative z-[1] overflow-hidden rounded-xl border border-border/80 shadow-[var(--shadow-float)]">
+                        <ScaledPreview className="h-[220px] sm:h-[250px]">
                           <PortfolioRenderer portfolio={toSamplePortfolio(persona, template.id)} template={template} compact idPrefix={`g-${template.id}-`} />
                         </ScaledPreview>
                       </div>

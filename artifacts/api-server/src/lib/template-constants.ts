@@ -3,8 +3,9 @@
 export const TEMPLATE_LAYOUTS = [
   "clean", "developer", "bento", "sidebar", "editorial", "minimal",
   "split", "gallery", "timeline", "academic", "creative", "executive",
+  "meridian", "atelier", "nocturne", "vanguard", "lumen",
 ] as const;
-export const TEMPLATE_FONTS = ["inter", "bricolage", "playfair", "garamond", "grotesk", "mono", "syne", "outfit"] as const;
+export const TEMPLATE_FONTS = ["inter", "bricolage", "playfair", "garamond", "grotesk", "mono", "syne", "outfit", "fraunces", "newsreader", "figtree", "manrope", "sourceSerif", "franklin", "plex"] as const;
 export const TEMPLATE_GROUPS = ["technical", "non-technical"] as const;
 export const TEMPLATE_CATEGORIES = [
   "Universal", "Software Engineering", "Frontend & Mobile", "Data & AI", "Cloud & Security",

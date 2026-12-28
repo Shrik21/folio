@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
+import { FolioMark } from "@/components/folio-mark";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { cn } from "@/lib/utils";
 
@@ -64,11 +65,8 @@ export function Nav() {
       >
         <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8" aria-label="Main">
           <Link href="/" className="group flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground" aria-label="Folio home">
-            <span
-              className="grid h-8 w-8 place-items-center rounded-lg bg-foreground font-display text-[15px] font-bold text-background transition-transform duration-300 group-hover:-rotate-6"
-              aria-hidden
-            >
-              f
+            <span className="text-foreground transition-transform duration-300 group-hover:-rotate-6" aria-hidden>
+              <FolioMark />
             </span>
             <span className="font-display">
               folio<span className="text-accent">.</span>
