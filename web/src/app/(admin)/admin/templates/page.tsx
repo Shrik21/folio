@@ -43,6 +43,11 @@ const layoutNotes: Record<string, string> = {
   academic: "Classic CV structure",
   creative: "Oversized type on a dark stage",
   executive: "Formal masthead, leadership-first",
+  meridian: "Ivory magazine page with a copper feature story",
+  atelier: "Dark studio rail beside a mosaic of project plates",
+  nocturne: "Night reading room with serif headlines and dossier rows",
+  vanguard: "Navy masthead and a career-first executive page",
+  lumen: "Warm paper bento tiles for product designers",
 };
 
 const colorRoles: [string, string][] = [

@@ -8,6 +8,7 @@ import { saveDraft } from "@/lib/onboarding-draft";
 import { blankContent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { validateResumeFile } from "@/lib/validation";
+import { UploadArt } from "@/components/graphics";
 
 type Phase = "idle" | "uploading" | "processing" | "done" | "error";
 
@@ -80,7 +81,7 @@ export default function UploadPage() {
           <label
             htmlFor="resume-file"
             className={cn(
-              "relative grid min-h-64 cursor-pointer place-items-center overflow-hidden rounded-3xl border-2 border-dashed p-8 text-center transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--accent)]",
+              "relative grid min-h-72 cursor-pointer place-items-center overflow-hidden rounded-[1.6rem] border-2 border-dashed p-6 text-center shadow-[var(--shadow-card)] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--accent)] sm:min-h-80 sm:p-8",
               dragOver ? "border-accent bg-accent-muted" : file ? "border-accent/60 bg-accent-muted/40" : "border-border bg-surface hover:border-foreground/30",
               busy && "pointer-events-none",
             )}
@@ -121,8 +122,11 @@ export default function UploadPage() {
               </span>
             ) : (
               <span className="flex flex-col items-center gap-3">
-                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-accent-muted text-accent">
-                  <Upload className="h-6 w-6" aria-hidden />
+                <span className="h-28 w-48 sm:h-32 sm:w-56">
+                  <UploadArt />
+                </span>
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent-muted text-accent">
+                  <Upload className="h-5 w-5" aria-hidden />
                 </span>
                 <span className="text-lg font-semibold">Drop your resume here</span>
                 <span className="text-sm text-muted">
@@ -187,7 +191,7 @@ export default function UploadPage() {
           </div>
         </div>
 
-        <aside className="rounded-3xl border border-border bg-surface p-6" aria-label="What happens next">
+        <aside className="rounded-[1.6rem] border border-border bg-surface p-6 shadow-[var(--shadow-card)]" aria-label="What happens next">
           <p className="font-semibold">What happens next</p>
           <ol className="mt-4 space-y-4 text-sm leading-6">
             {[

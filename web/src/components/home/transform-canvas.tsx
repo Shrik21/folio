@@ -126,7 +126,7 @@ export function TransformCanvas() {
         data-phase={phase}
       >
         {/* Source: resume */}
-        <div className="tc-resume relative overflow-hidden rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
+        <div className="tc-resume relative overflow-hidden rounded-2xl border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
           <div className="flex items-center gap-2.5 border-b border-border pb-3">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent-muted text-accent">
               <FileText className="h-4 w-4" aria-hidden />
@@ -160,7 +160,7 @@ export function TransformCanvas() {
         </div>
 
         {/* Output: live portfolio */}
-        <div className="tc-output flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-float)]">
+        <div className="tc-output flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-float)] ring-1 ring-black/5">
           <div className="flex items-center gap-2 border-b border-border px-3 py-2">
             <span className="flex gap-1" aria-hidden>
               <span className="h-2 w-2 rounded-full bg-[#ff5f57]" />

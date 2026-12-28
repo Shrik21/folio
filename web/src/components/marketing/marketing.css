@@ -14,26 +14,42 @@
   pointer-events: none;
 }
 .hero-bg::before {
-  /* Workbench grid that fades out toward the edges */
   content: "";
   position: absolute;
   inset: -1px;
   background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--border) 70%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--border) 70%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 70% 60% at 65% 30%, #000 20%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 65% 30%, #000 20%, transparent 75%);
-  opacity: 0.55;
+    linear-gradient(to right, color-mix(in oklab, var(--border) 80%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--border) 80%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 78% 68% at 62% 28%, #000 18%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 68% at 62% 28%, #000 18%, transparent 78%);
+  opacity: 0.7;
 }
 .hero-bg::after {
   content: "";
   position: absolute;
-  width: 820px;
-  height: 620px;
-  right: -180px;
-  top: -160px;
+  width: 920px;
+  height: 680px;
+  right: -200px;
+  top: -180px;
   background: radial-gradient(closest-side, var(--glow), transparent 70%);
+}
+.hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--foreground);
+  opacity: 0.95;
+}
+.hero-float { animation: hero-float 7s ease-in-out infinite; }
+.hero-float-slow { animation: hero-float 9s ease-in-out infinite reverse; }
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@media (max-width: 1023px) {
+  .hero-art { display: none; }
 }
 
 /* ---- Entrance ----------------------------------------------------- */
@@ -198,9 +214,25 @@
 }
 
 .tpl-card .tpl-frame { transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1); transform-origin: top center; }
-.tpl-card:hover .tpl-frame { transform: scale(1.025); }
+.tpl-card:hover .tpl-frame { transform: scale(1.03) translateY(-2px); }
 .tpl-card .tpl-cta svg { transition: transform 180ms ease; }
 .tpl-card:hover .tpl-cta svg { transform: translate(2px, -2px); }
+.tpl-stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(180px 120px at 100% 0%, color-mix(in oklab, var(--tpl-accent, var(--accent)) 28%, transparent), transparent 70%),
+    var(--background);
+}
+.tpl-stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 12% -18% 12%;
+  height: 40%;
+  background: color-mix(in oklab, var(--tpl-accent, var(--accent)) 22%, transparent);
+  filter: blur(28px);
+  pointer-events: none;
+}
 
 .live-dot {
   width: 7px;
@@ -226,9 +258,9 @@
 /* ---- Closing CTA band --------------------------------------------- */
 .cta-panel {
   background:
-    radial-gradient(600px 300px at 85% 0%, color-mix(in oklab, var(--accent) 40%, transparent), transparent 70%),
-    radial-gradient(500px 260px at 0% 100%, rgba(255, 196, 61, 0.22), transparent 70%),
-    #0d1222;
+    radial-gradient(600px 300px at 85% 0%, color-mix(in oklab, var(--accent) 42%, transparent), transparent 70%),
+    radial-gradient(500px 260px at 0% 100%, rgba(232, 160, 106, 0.22), transparent 70%),
+    #1c1712;
 }
 /* Fanned template stack; spreads apart on hover */
 .cta-card {

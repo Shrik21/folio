@@ -36,6 +36,16 @@ test("colour files can't smuggle in anything but colours, fonts and a radius", (
   assert.doesNotMatch(theme.display, /Comic/);
 });
 
+test("premium drafts keep their own layouts instead of falling back to clean", () => {
+  for (const id of ["meridian", "atelier", "nocturne", "vanguard", "lumen"] as const) {
+    const [entry] = withCatalogData([
+      { ...base, id, name: id, category: "Design & Creative", layout: id, kind: "layout", premium: true },
+    ] satisfies ApiTemplate[]);
+    assert.equal(entry.layoutKind, id);
+    assert.equal(entry.premium, true);
+  }
+});
+
 test("every built-in template downloads as a file that reproduces its look", () => {
   for (const template of templateCatalog) {
     const again = templateFromDefinition(definitionFromTemplate(template));

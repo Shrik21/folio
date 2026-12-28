@@ -12,11 +12,16 @@ import { DeveloperTemplate } from "@/components/portfolio-templates/developer";
 import { EditorialTemplate } from "@/components/portfolio-templates/editorial";
 import { ExecutiveTemplate } from "@/components/portfolio-templates/executive";
 import { GalleryTemplate } from "@/components/portfolio-templates/gallery";
+import { LumenTemplate } from "@/components/portfolio-templates/lumen";
+import { MeridianTemplate } from "@/components/portfolio-templates/meridian";
 import { MinimalTemplate } from "@/components/portfolio-templates/minimal";
+import { NocturneTemplate } from "@/components/portfolio-templates/nocturne";
 import type { TemplateProps } from "@/components/portfolio-templates/shared";
 import { SidebarTemplate } from "@/components/portfolio-templates/sidebar";
 import { SplitTemplate } from "@/components/portfolio-templates/split";
 import { TimelineTemplate } from "@/components/portfolio-templates/timeline";
+import { VanguardTemplate } from "@/components/portfolio-templates/vanguard";
+import { AtelierTemplate } from "@/components/portfolio-templates/atelier";
 
 const layouts: Record<TemplateLayout, ComponentType<TemplateProps>> = {
   clean: CleanTemplate,
@@ -31,10 +36,15 @@ const layouts: Record<TemplateLayout, ComponentType<TemplateProps>> = {
   academic: AcademicTemplate,
   creative: CreativeTemplate,
   executive: ExecutiveTemplate,
+  meridian: MeridianTemplate,
+  atelier: AtelierTemplate,
+  nocturne: NocturneTemplate,
+  vanguard: VanguardTemplate,
+  lumen: LumenTemplate,
 };
 
 /**
- * Renders a portfolio with its selected template: one of 12 layouts dressed in
+ * Renders a portfolio with its selected template: one of the built-in layouts dressed in
  * that template's palette and typography (see lib/template-catalog). Templates
  * keep their own colours regardless of Folio's theme, and adapt to their
  * container's width (container queries), so embedded previews lay out correctly.
@@ -94,11 +104,11 @@ function BuiltInLayout({
 
 function StudioMark({ children }: { children: ReactNode }) {
   return (
-    <div className="relative">
-      {children}
-      <p className="pointer-events-none absolute top-4 right-4 z-20 rounded-full border border-black/10 bg-white/90 px-3 py-1 text-xs font-semibold tracking-wide text-neutral-800 shadow-sm">
+    <div>
+      <p className="border-b border-black/10 bg-white/90 px-4 py-2 text-center text-xs font-semibold tracking-wide text-neutral-800">
         Studio preview
       </p>
+      {children}
     </div>
   );
 }

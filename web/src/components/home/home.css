@@ -21,7 +21,7 @@
 .tpl-dot:has(input:checked) { border-color: var(--foreground); box-shadow: 0 0 0 1px var(--foreground); }
 .tpl-dot:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
 .tpl-swatch { width: 20px; height: 20px; border-radius: 6px; }
-.tpl-swatch-clean { background: linear-gradient(135deg, #fff 50%, #2f6fed 50%); box-shadow: inset 0 0 0 1px #d9deea; }
+.tpl-swatch-clean { background: linear-gradient(135deg, #fffdf8 50%, #b45309 50%); box-shadow: inset 0 0 0 1px #e4d9c8; }
 .tpl-swatch-developer { background: linear-gradient(135deg, #0b1020 50%, #77e6c0 50%); }
 .tpl-swatch-bento { background: linear-gradient(135deg, #f4efe8 50%, #d87852 50%); box-shadow: inset 0 0 0 1px #e5d9cc; }
 

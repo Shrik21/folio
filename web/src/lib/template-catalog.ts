@@ -21,7 +21,12 @@ export type TemplateLayout =
   | "timeline"
   | "academic"
   | "creative"
-  | "executive";
+  | "executive"
+  | "meridian"
+  | "atelier"
+  | "nocturne"
+  | "vanguard"
+  | "lumen";
 
 export type TemplateTheme = {
   bg: string;
@@ -66,6 +71,13 @@ const GROTESK = "var(--tf-grotesk), var(--font-inter), ui-sans-serif, sans-serif
 const MONO = "var(--tf-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const SYNE = "var(--tf-syne), var(--font-inter), ui-sans-serif, sans-serif";
 const OUTFIT = "var(--tf-outfit), var(--font-inter), ui-sans-serif, sans-serif";
+const FRAUNCES = "var(--tf-fraunces), Georgia, serif";
+const NEWSREADER = "var(--tf-newsreader), Georgia, serif";
+const FIGTREE = "var(--tf-figtree), var(--font-inter), ui-sans-serif, sans-serif";
+const MANROPE = "var(--tf-manrope), var(--font-inter), ui-sans-serif, sans-serif";
+const SOURCE_SERIF = "var(--tf-source-serif), Georgia, serif";
+const FRANKLIN = "var(--tf-franklin), var(--font-inter), ui-sans-serif, sans-serif";
+const PLEX = "var(--tf-plex), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
 const light = (overrides: Partial<TemplateTheme>): TemplateTheme => ({
   bg: "#ffffff",
@@ -723,6 +735,154 @@ export const templateCatalog: CatalogTemplate[] = [
       radius: "0px",
     }),
   },
+
+  // ---- Premium drafts: distinct layouts, not a restyle of Clean ----------
+  {
+    id: "meridian",
+    name: "Meridian",
+    category: "Writing & Content",
+    groups: ["non-technical"],
+    description: "A magazine masthead in ivory and copper, with a feature story and a quiet colophon.",
+    premium: true,
+    accent: "#8c3f24",
+    layout: "meridian",
+    layoutKind: "meridian",
+    recommendedFor: ["Writer", "Brand Designer", "Editor"],
+    theme: light({
+      bg: "#f3eee6",
+      surface: "#f7f2ea",
+      surfaceAlt: "#e8e0d4",
+      text: "#1c1712",
+      muted: "#5e564c",
+      border: "#ddd4c6",
+      accent: "#8c3f24",
+      accentText: "#8c3f24",
+      onAccent: "#f7f2ea",
+      highlight: "#c4a574",
+      ink: "#1c1712",
+      onInk: "#f3eee6",
+      display: FRAUNCES,
+      body: OUTFIT,
+      radius: "18px",
+    }),
+  },
+  {
+    id: "atelier",
+    name: "Atelier",
+    category: "Design & Creative",
+    groups: ["non-technical"],
+    description: "A dark studio rail and a mosaic of project plates for visual work.",
+    premium: true,
+    accent: "#d6ef4a",
+    layout: "atelier",
+    layoutKind: "atelier",
+    recommendedFor: ["Designer", "Art Director", "Photographer"],
+    theme: dark({
+      bg: "#11110f",
+      surface: "#1a1a16",
+      surfaceAlt: "#22221c",
+      text: "#f4f1e8",
+      muted: "#b7b3a6",
+      border: "rgba(255, 255, 255, 0.10)",
+      accent: "#d6ef4a",
+      accentText: "#d6ef4a",
+      onAccent: "#11110f",
+      highlight: "#f4f1e8",
+      ink: "#0b0b09",
+      onInk: "#f4f1e8",
+      display: SYNE,
+      body: MANROPE,
+      radius: "18px",
+    }),
+  },
+  {
+    id: "nocturne",
+    name: "Nocturne",
+    category: "Software Engineering",
+    groups: ["technical"],
+    description: "A night reading room for engineers: serif headlines and dossier projects, without a terminal costume.",
+    premium: true,
+    accent: "#9ec1ff",
+    layout: "nocturne",
+    layoutKind: "nocturne",
+    recommendedFor: ["Staff Engineer", "Software Developer", "Engineering Manager"],
+    theme: dark({
+      bg: "#0d1220",
+      surface: "#141b2d",
+      surfaceAlt: "#1a2338",
+      text: "#e8eefc",
+      muted: "#9aabc8",
+      border: "rgba(158, 193, 255, 0.16)",
+      accent: "#9ec1ff",
+      accentText: "#9ec1ff",
+      onAccent: "#0d1220",
+      highlight: "#f0d7a8",
+      ink: "#080c16",
+      onInk: "#e8eefc",
+      display: NEWSREADER,
+      body: FIGTREE,
+      mono: PLEX,
+      radius: "14px",
+    }),
+  },
+  {
+    id: "vanguard",
+    name: "Vanguard",
+    category: "Business & Consulting",
+    groups: ["non-technical"],
+    description: "An executive page in navy and champagne, with the career narrative ahead of the project list.",
+    premium: true,
+    accent: "#6b4e2a",
+    layout: "vanguard",
+    layoutKind: "vanguard",
+    recommendedFor: ["Consultant", "Executive", "Product Manager"],
+    theme: light({
+      bg: "#f6f3ec",
+      surface: "#fffdf8",
+      surfaceAlt: "#efe8da",
+      text: "#1b2433",
+      muted: "#5b6170",
+      border: "#e2d8c6",
+      accent: "#6b4e2a",
+      accentText: "#6b4e2a",
+      onAccent: "#f6f3ec",
+      highlight: "#c4a574",
+      ink: "#14213d",
+      onInk: "#f6f3ec",
+      display: SOURCE_SERIF,
+      body: FRANKLIN,
+      radius: "10px",
+    }),
+  },
+  {
+    id: "lumen",
+    name: "Lumen",
+    category: "Design & Creative",
+    groups: ["non-technical"],
+    description: "A warm bento of paper tiles for product designers who want light, not noise.",
+    premium: true,
+    accent: "#9a3412",
+    layout: "lumen",
+    layoutKind: "lumen",
+    recommendedFor: ["Product Designer", "UI/UX Designer", "Design Engineer"],
+    theme: light({
+      bg: "#f6f1e8",
+      surface: "#fffdf8",
+      surfaceAlt: "#efe6d8",
+      text: "#2a211b",
+      muted: "#6b5d52",
+      border: "#e6dccb",
+      accent: "#9a3412",
+      accentText: "#9a3412",
+      onAccent: "#fffdf8",
+      highlight: "#e8a06a",
+      ink: "#2a211b",
+      onInk: "#f6f1e8",
+      display: FRAUNCES,
+      body: OUTFIT,
+      radius: "28px",
+    }),
+  },
 ];
 
 export const DEFAULT_TEMPLATE_ID = "clean-professional";
@@ -742,7 +902,12 @@ export function catalogEntry(id?: string | null) {
  * (the admin "Download" button), so built-ins make good starting points.
  */
 
-export const templateLayouts: TemplateLayout[] = ["clean", "developer", "bento", "sidebar", "editorial", "minimal", "split", "gallery", "timeline", "academic", "creative", "executive"];
+export const templateLayouts: TemplateLayout[] = [
+  "clean", "developer", "bento", "sidebar", "editorial", "minimal",
+  "split", "gallery", "timeline", "academic", "creative", "executive",
+  "meridian", "atelier", "nocturne", "vanguard", "lumen",
+];
+const builtInLayouts: TemplateLayout[] = templateLayouts;
 
 export const templateFonts = {
   inter: { label: "Inter", stack: INTER },
@@ -753,6 +918,13 @@ export const templateFonts = {
   mono: { label: "JetBrains Mono", stack: MONO },
   syne: { label: "Syne", stack: SYNE },
   outfit: { label: "Outfit", stack: OUTFIT },
+  fraunces: { label: "Fraunces", stack: FRAUNCES },
+  newsreader: { label: "Newsreader", stack: NEWSREADER },
+  figtree: { label: "Figtree", stack: FIGTREE },
+  manrope: { label: "Manrope", stack: MANROPE },
+  sourceSerif: { label: "Source Serif 4", stack: SOURCE_SERIF },
+  franklin: { label: "Libre Franklin", stack: FRANKLIN },
+  plex: { label: "IBM Plex Mono", stack: PLEX },
 } as const;
 export type TemplateFontKey = keyof typeof templateFonts;
 
@@ -790,7 +962,7 @@ export type ApiTemplate = PortfolioTemplate & {
 
 /** Same rule as the API: hex or rgb()/rgba() only, so a colour can't smuggle in other CSS. */
 const safeColor = /^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\))$/;
-const isLayout = (value?: string): value is TemplateLayout => templateLayouts.includes(value as TemplateLayout);
+const isLayout = (value?: string): value is TemplateLayout => builtInLayouts.includes(value as TemplateLayout);
 const isFont = (value?: string): value is TemplateFontKey => Boolean(value && Object.hasOwn(templateFonts, value));
 
 export function themeFromDefinition(definition: TemplateThemeDefinition = {}): TemplateTheme {

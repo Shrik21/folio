@@ -49,7 +49,7 @@ export function SpotlightTracker() {
   return null;
 }
 
-type Step = { title: string; body: string; detail: string };
+type Step = { title: string; body: string; detail: string; art?: ReactNode };
 
 /** How-it-works list whose rail fills as the reader scrolls through the steps. */
 export function StepsRail({ steps }: { steps: Step[] }) {
@@ -100,10 +100,13 @@ export function StepsRail({ steps }: { steps: Step[] }) {
           <span className="step-num absolute top-5 -left-10 grid h-8 w-8 place-items-center rounded-full border text-xs font-semibold sm:-left-14 sm:h-12 sm:w-12 sm:text-sm">
             {index + 1}
           </span>
-          <div className="spotlight rounded-2xl border border-border bg-surface p-5 transition-[border-color,transform] duration-200 sm:p-6">
-            <h3 className="text-lg font-semibold tracking-tight">{step.title}</h3>
-            <p className="mt-2 max-w-prose text-[15px] leading-7 text-muted">{step.body}</p>
-            <p className="mt-3 inline-flex rounded-md bg-background px-2.5 py-1 text-xs text-muted">{step.detail}</p>
+          <div className="spotlight overflow-hidden rounded-2xl border border-border bg-surface transition-[border-color,transform] duration-200">
+            {step.art ? <div className="h-28 border-b border-border bg-background/70 px-4 py-2 sm:h-32">{step.art}</div> : null}
+            <div className="p-5 sm:p-6">
+              <h3 className="text-lg font-semibold tracking-tight">{step.title}</h3>
+              <p className="mt-2 max-w-prose text-[15px] leading-7 text-muted">{step.body}</p>
+              <p className="mt-3 inline-flex rounded-md bg-background px-2.5 py-1 text-xs text-muted">{step.detail}</p>
+            </div>
           </div>
         </li>
       ))}

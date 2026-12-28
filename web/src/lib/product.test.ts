@@ -49,6 +49,11 @@ test("resume file validation", () => {
 test("portfolio mapping per template", () => {
   assert.equal(templateKind("developer-command-center"), "developer");
   assert.equal(templateKind("bento-professional"), "bento");
+  assert.equal(templateKind("meridian"), "meridian");
+  assert.equal(templateKind("atelier"), "atelier");
+  assert.equal(templateKind("nocturne"), "nocturne");
+  assert.equal(templateKind("vanguard"), "vanguard");
+  assert.equal(templateKind("lumen"), "lumen");
   const mapped = mapPortfolioForRenderer({
     templateId: "clean-professional",
     profession: "Designer",
